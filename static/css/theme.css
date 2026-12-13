@@ -1,0 +1,530 @@
+/* ==========================================================================
+   Smart Job Recommendation System AI - Bento Grid & Spatial UI Design System
+   Modern Two-State Palette:
+   1. Dark Mode: True Mobile AMOLED Black (#000000) with Minimal Neon Accents
+   2. Light Mode: Clean High-Contrast Frosted Pearl with Crisp Dark Typography
+   ========================================================================== */
+
+:root, [data-theme="dark"] {
+  /* True Mobile OLED Pitch Black Canvas */
+  --bg-canvas: #000000;
+  --bg-gradient: radial-gradient(ellipse at 50% 0%, #0d111a 0%, #000000 75%);
+  
+  /* Spatial Layered Surfaces */
+  --surface-card: #0A0C12;
+  --surface-subcard: #12151F;
+  --surface-hover: #171B26;
+  --card-border: rgba(255, 255, 255, 0.08);
+  --card-border-hover: rgba(0, 255, 157, 0.35);
+
+  /* High Legibility Typography */
+  --text-heading: #FFFFFF;
+  --text-body: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-inverse: #000000;
+
+  /* Primary Brand: Clean Electric Sky Blue / Azure (Zero Purple) */
+  --primary-accent: #0EA5E9;
+  --primary-hover: #0284C7;
+  --primary-subtle: rgba(14, 165, 233, 0.15);
+  --primary-border: rgba(14, 165, 233, 0.35);
+
+  /* Minimal Neon Highlights (Surgical & Tasteful) */
+  --neon-mint: #00FF9D;
+  --neon-mint-subtle: rgba(0, 255, 157, 0.12);
+  --neon-mint-border: rgba(0, 255, 157, 0.35);
+  --neon-mint-glow: 0 0 10px rgba(0, 255, 157, 0.18);
+
+  --neon-cyan: #00F0FF;
+  --neon-sky: #38BDF8;
+
+  /* Inputs & Forms */
+  --input-bg: #07080D;
+  --input-border: rgba(255, 255, 255, 0.12);
+  --input-focus: #00FF9D;
+  --input-focus-shadow: 0 0 0 0.2rem rgba(0, 255, 157, 0.18);
+
+  /* Skill Badges (High Contrast, Never Camouflaged) */
+  --tag-bg: #141724;
+  --tag-text: #E2E8F0;
+  --tag-border: rgba(255, 255, 255, 0.09);
+
+  /* Matched Skills (Minimal Neon Mint Highlight) */
+  --tag-matched-bg: rgba(0, 255, 157, 0.12);
+  --tag-matched-text: #00FF9D;
+  --tag-matched-border: rgba(0, 255, 157, 0.32);
+
+  /* Missing Skills (Clear Soft Crimson) */
+  --tag-missing-bg: rgba(244, 63, 94, 0.12);
+  --tag-missing-text: #FB7185;
+  --tag-missing-border: rgba(244, 63, 94, 0.28);
+
+  /* Slide 7 Fit Score Badges */
+  --badge-high-bg: rgba(0, 255, 157, 0.12);
+  --badge-high-text: #00FF9D;
+  --badge-high-border: rgba(0, 255, 157, 0.40);
+
+  --badge-mod-bg: rgba(14, 165, 233, 0.15);
+  --badge-mod-text: #38BDF8;
+  --badge-mod-border: rgba(14, 165, 233, 0.35);
+
+  --badge-part-bg: rgba(245, 158, 11, 0.15);
+  --badge-part-text: #FCD34D;
+  --badge-part-border: rgba(245, 158, 11, 0.35);
+
+  --badge-low-bg: rgba(148, 163, 184, 0.12);
+  --badge-low-text: #94A3B8;
+  --badge-low-border: rgba(148, 163, 184, 0.25);
+
+  /* Spatial Shadows for OLED Surfaces */
+  --spatial-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.8), 0 4px 12px -2px rgba(0, 0, 0, 0.5);
+  --spatial-shadow-hover: 0 16px 36px -6px rgba(0, 0, 0, 0.95), 0 6px 16px -2px rgba(0, 0, 0, 0.6);
+
+  --navbar-bg: rgba(0, 0, 0, 0.85);
+  --modal-bg: #0A0C12;
+}
+
+[data-theme="light"] {
+  /* Crisp, Clean White Canvas */
+  --bg-canvas: #F8FAFC;
+  --bg-gradient: radial-gradient(circle at 50% 0%, #FFFFFF 0%, #F1F5F9 85%);
+  
+  /* Pure White Spatial Cards */
+  --surface-card: #FFFFFF;
+  --surface-subcard: #F1F5F9;
+  --surface-hover: #F8FAFC;
+  --card-border: rgba(226, 232, 240, 0.95);
+  --card-border-hover: rgba(14, 165, 233, 0.35);
+
+  /* Sharp Dark Typography (Zero Camouflage) */
+  --text-heading: #0F172A;
+  --text-body: #334155;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+
+  /* Primary Brand (Refined Ocean Azure) */
+  --primary-accent: #0284C7;
+  --primary-hover: #0369A1;
+  --primary-subtle: #F0F9FF;
+  --primary-border: #BAE6FD;
+
+  --neon-mint: #059669;
+  --neon-mint-subtle: #ECFDF5;
+  --neon-mint-border: #A7F3D0;
+  --neon-mint-glow: none;
+
+  --neon-cyan: #0284C7;
+  --neon-sky: #0369A1;
+
+  /* Inputs & Forms */
+  --input-bg: #FFFFFF;
+  --input-border: #CBD5E1;
+  --input-focus: #0284C7;
+  --input-focus-shadow: 0 0 0 0.2rem rgba(2, 132, 199, 0.20);
+
+  /* Skill Badges (High Contrast, Never Camouflaged) */
+  --tag-bg: #F1F5F9;
+  --tag-text: #1E293B;
+  --tag-border: #E2E8F0;
+
+  /* Matched Skills (High Visibility Crisp Emerald) */
+  --tag-matched-bg: #ECFDF5;
+  --tag-matched-text: #047857;
+  --tag-matched-border: #A7F3D0;
+
+  /* Missing Skills (High Visibility Rose) */
+  --tag-missing-bg: #FFF1F2;
+  --tag-missing-text: #9F1239;
+  --tag-missing-border: #FECDD3;
+
+  /* Fit Score Badges */
+  --badge-high-bg: #ECFDF5;
+  --badge-high-text: #047857;
+  --badge-high-border: #A7F3D0;
+
+  --badge-mod-bg: #F0F9FF;
+  --badge-mod-text: #0369A1;
+  --badge-mod-border: #BAE6FD;
+
+  --badge-part-bg: #FFFBEB;
+  --badge-part-text: #92400E;
+  --badge-part-border: #FDE68A;
+
+  --badge-low-bg: #F1F5F9;
+  --badge-low-text: #475569;
+  --badge-low-border: #CBD5E1;
+
+  /* Soft Light Shadows */
+  --spatial-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+  --spatial-shadow-hover: 0 12px 28px -4px rgba(0, 0, 0, 0.08), 0 4px 10px -2px rgba(0, 0, 0, 0.04);
+
+  --navbar-bg: rgba(255, 255, 255, 0.90);
+  --modal-bg: #FFFFFF;
+}
+
+/* ==========================================================================
+   Base Layout & Global Typography
+   ========================================================================== */
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", "Helvetica Neue", Arial, sans-serif;
+  background-color: var(--bg-canvas);
+  background-image: var(--bg-gradient);
+  background-attachment: fixed;
+  color: var(--text-body);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+h1, h2, h3, h4, h5, h6, .text-heading {
+  color: var(--text-heading) !important;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.text-body-clean {
+  color: var(--text-body) !important;
+}
+
+.text-muted-clean {
+  color: var(--text-muted) !important;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+footer {
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   Spatial UI Cards & Bento Grid System
+   ========================================================================== */
+
+.spatial-card {
+  background-color: var(--surface-card);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--card-border);
+  border-radius: 16px;
+  box-shadow: var(--spatial-shadow);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.spatial-card-interactive:hover {
+  transform: translateY(-2px);
+  border-color: var(--card-border-hover);
+  box-shadow: var(--spatial-shadow-hover);
+}
+
+.subcard-box {
+  background-color: var(--surface-subcard);
+  border: 1px solid var(--card-border);
+  border-radius: 12px;
+}
+
+/* Bento Grid System */
+.bento-grid {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1.25rem;
+}
+
+.bento-col-12 { grid-column: span 12; }
+.bento-col-8 { grid-column: span 8; }
+.bento-col-7 { grid-column: span 7; }
+.bento-col-6 { grid-column: span 6; }
+.bento-col-5 { grid-column: span 5; }
+.bento-col-4 { grid-column: span 4; }
+.bento-col-3 { grid-column: span 3; }
+
+@media (max-width: 991.98px) {
+  .bento-col-8, .bento-col-7, .bento-col-6, .bento-col-5, .bento-col-4, .bento-col-3 {
+    grid-column: span 12;
+  }
+}
+
+/* ==========================================================================
+   Navigation & Theme Switcher
+   ========================================================================== */
+
+.navbar-spatial {
+  background-color: var(--navbar-bg);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--card-border);
+  box-shadow: var(--spatial-shadow);
+}
+
+.navbar-brand {
+  font-weight: 800;
+  color: var(--text-heading) !important;
+  letter-spacing: -0.03em;
+}
+
+.nav-link {
+  color: var(--text-body) !important;
+  font-weight: 500;
+  transition: color 0.15s ease;
+}
+
+.nav-link:hover, .nav-link.active {
+  color: var(--primary-accent) !important;
+}
+
+/* Sleek Two-State Theme Toggle Switch */
+.theme-switch-btn {
+  background: var(--surface-subcard);
+  border: 1px solid var(--card-border);
+  color: var(--text-body);
+  border-radius: 12px;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.theme-switch-btn:hover {
+  background: var(--surface-hover);
+  border-color: var(--primary-border);
+  color: var(--primary-accent);
+}
+
+/* Spatial Dropdowns */
+.spatial-dropdown {
+  background-color: var(--surface-card) !important;
+  border: 1px solid var(--card-border) !important;
+  border-radius: 14px !important;
+  padding: 8px !important;
+  box-shadow: var(--spatial-shadow-hover) !important;
+}
+
+.spatial-dropdown .dropdown-item {
+  color: var(--text-body) !important;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  transition: all 0.15s ease;
+}
+
+.spatial-dropdown .dropdown-item:hover {
+  background-color: var(--surface-hover) !important;
+  color: var(--text-heading) !important;
+}
+
+/* ==========================================================================
+   Skill Badges & Tags (Flawless Visibility & High Contrast)
+   ========================================================================== */
+
+.skill-tag-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  margin: 2px 4px 2px 0;
+  background-color: var(--tag-bg);
+  color: var(--tag-text);
+  border: 1px solid var(--tag-border);
+  transition: transform 0.15s ease;
+}
+
+.skill-tag-matched {
+  background-color: var(--tag-matched-bg) !important;
+  color: var(--tag-matched-text) !important;
+  border: 1px solid var(--tag-matched-border) !important;
+  font-weight: 600;
+}
+
+.skill-tag-missing {
+  background-color: var(--tag-missing-bg) !important;
+  color: var(--tag-missing-text) !important;
+  border: 1px solid var(--tag-missing-border) !important;
+  font-weight: 500;
+}
+
+.skill-pill-interactive {
+  background-color: var(--surface-subcard);
+  border: 1px solid var(--card-border);
+  color: var(--text-body);
+  border-radius: 8px;
+  font-size: 12px;
+  padding: 4px 10px;
+  margin: 3px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+
+.skill-pill-interactive:hover {
+  border-color: var(--neon-mint);
+  color: var(--neon-mint);
+}
+
+/* ==========================================================================
+   Match Fit Badges (Slide 7 Model with Minimal Neon Accents)
+   ========================================================================== */
+
+.match-badge {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  letter-spacing: -0.01em;
+}
+
+/* Minimal Neon Mint Highlight on High Match */
+.badge-high {
+  background-color: var(--badge-high-bg);
+  color: var(--badge-high-text);
+  border: 1px solid var(--badge-high-border);
+  box-shadow: var(--neon-mint-glow);
+}
+
+.badge-moderate {
+  background-color: var(--badge-mod-bg);
+  color: var(--badge-mod-text);
+  border: 1px solid var(--badge-mod-border);
+}
+
+.badge-partial {
+  background-color: var(--badge-part-bg);
+  color: var(--badge-part-text);
+  border: 1px solid var(--badge-part-border);
+}
+
+.badge-low {
+  background-color: var(--badge-low-bg);
+  color: var(--badge-low-text);
+  border: 1px solid var(--badge-low-border);
+}
+
+/* ==========================================================================
+   Buttons & Form Controls
+   ========================================================================== */
+
+.btn-spatial-primary {
+  background-color: var(--primary-accent);
+  color: #FFFFFF !important;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 8px 18px;
+  box-shadow: 0 2px 10px rgba(14, 165, 233, 0.3);
+  transition: all 0.15s ease;
+}
+
+.btn-spatial-primary:hover {
+  background-color: var(--primary-hover);
+  box-shadow: 0 4px 16px rgba(14, 165, 233, 0.45);
+  color: #FFFFFF !important;
+}
+
+.btn-spatial-outline {
+  background-color: transparent;
+  color: var(--text-body) !important;
+  border: 1px solid var(--card-border);
+  border-radius: 10px;
+  font-weight: 500;
+  padding: 8px 16px;
+  transition: all 0.15s ease;
+}
+
+.btn-spatial-outline:hover {
+  background-color: var(--surface-hover);
+  border-color: var(--primary-accent);
+  color: var(--primary-accent) !important;
+}
+
+/* Minimal Neon Accent Button */
+.btn-neon-mint-outline {
+  background-color: transparent;
+  color: var(--neon-mint) !important;
+  border: 1px solid var(--neon-mint-border);
+  border-radius: 10px;
+  font-weight: 600;
+  padding: 6px 14px;
+  font-size: 13px;
+  transition: all 0.15s ease;
+}
+
+.btn-neon-mint-outline:hover {
+  background-color: var(--neon-mint-subtle);
+  border-color: var(--neon-mint);
+  box-shadow: var(--neon-mint-glow);
+  color: var(--neon-mint) !important;
+}
+
+/* Form Controls */
+.form-control, .form-select {
+  background-color: var(--input-bg) !important;
+  border: 1px solid var(--input-border) !important;
+  color: var(--text-heading) !important;
+  border-radius: 10px;
+  font-size: 14px;
+}
+
+.form-control:focus, .form-select:focus {
+  border-color: var(--input-focus) !important;
+  box-shadow: var(--input-focus-shadow) !important;
+}
+
+.form-control::placeholder {
+  color: var(--text-muted);
+  opacity: 0.85;
+}
+
+/* Tables */
+.table-spatial {
+  color: var(--text-body);
+  background-color: transparent;
+}
+
+.table-spatial thead th {
+  border-bottom: 2px solid var(--card-border);
+  color: var(--text-muted);
+  font-weight: 600;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background-color: transparent;
+}
+
+.table-spatial tbody tr {
+  border-bottom: 1px solid var(--card-border);
+  transition: background-color 0.15s ease;
+}
+
+.table-spatial tbody tr:hover {
+  background-color: var(--surface-hover);
+}
+
+/* Modals */
+.modal-content-spatial {
+  background-color: var(--modal-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: var(--spatial-shadow-hover);
+  color: var(--text-body);
+}
+
+.progress-spatial {
+  background-color: var(--surface-subcard);
+  border-radius: 8px;
+  height: 8px;
+}

@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}Manage Job Requisitions - Recruiter Portal{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h2 class="fw-bold mb-1 text-heading"><i class="bi bi-briefcase text-primary me-2"></i>My Job Requisitions</h2>
+            <p class="text-muted-clean small mb-0">Create, edit, toggle active status, or review applicants for your technical postings</p>
+        </div>
+        <a href="{% url 'recruiter_job_create' %}" class="btn btn-spatial-primary">
+            <i class="bi bi-plus-circle me-1"></i> Post New Job Requisition
+        </a>
+    </div>
+
+    <div class="spatial-card p-4">
+        <div class="table-responsive">
+            <table class="table table-spatial align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Job Title & Domain</th>
+                        <th>Location & Salary</th>
+                        <th>Required Skills</th>
+                        <th>Applicants</th>
+                        <th>Status</th>
+                        <th class="text-end">Management Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                    <tr>
+                        <td>
+                            <strong class="d-block"><a href="{% url 'job_detail' job.id %}" class="text-decoration-none text-heading">{{ job.title }}</a></strong>
+                            <span class="skill-tag-pill fw-semibold" style="font-size: 10px;">
+                                {{ job.category }}
+                            </span>
+                            <span class="text-muted-clean small ms-1" style="font-size: 11px;">Posted {{ job.created_at|date:"M d, Y" }}</span>
+                        </td>
+                        <td>
+                            <div class="small text-heading"><i class="bi bi-geo-alt me-1 text-muted-clean"></i>{{ job.location }}</div>
+                            <div class="small text-success">{{ job.salary_range }}</div>
+                        </td>
+                        <td style="max-width: 250px;">
+                            <span class="small text-muted-clean text-truncate d-block">{{ job.required_skills }}</span>
+                        </td>
+                        <td>
+                            <a href="{% url 'recruiter_applicants' %}?job_id={{ job.id }}" class="match-badge badge-moderate text-decoration-none py-1.5 px-3">
+                                <i class="bi bi-people-fill me-1"></i> {{ job.app_count }} Applicants
+                            </a>
+                        </td>
+                        <td>
+                            <form method="post" action="{% url 'recruiter_job_toggle' job.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="border-0 bg-transparent p-0" title="Click to toggle status">
+                                    {% if job.is_active %}
+                                    <span class="match-badge badge-high"><i class="bi bi-check-circle me-1"></i> Active</span>
+                                    {% else %}
+                                    <span class="match-badge badge-low"><i class="bi bi-slash-circle me-1"></i> Closed</span>
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </td>
+                        <td class="text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                <a href="{% url 'recruiter_job_edit' job.id %}" class="btn btn-sm btn-spatial-outline" title="Edit Job Details">
+                                    <i class="bi bi-pencil-square"></i>
+                                </a>
+                                <form method="post" action="{% url 'recruiter_job_delete' job.id %}" onsubmit="return confirm('Are you sure you want to delete this job listing?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Delete Job">
+                                        <i class="bi bi-trash3"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5">
+                            <i class="bi bi-briefcase text-muted-clean display-4"></i>
+                            <h5 class="fw-bold mt-3 text-heading">No job requisitions created yet</h5>
+                            <p class="text-muted-clean small">Post your first technical opening to begin matching engineering candidates.</p>
+                            <a href="{% url 'recruiter_job_create' %}" class="btn btn-spatial-primary btn-sm">Post a Job</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

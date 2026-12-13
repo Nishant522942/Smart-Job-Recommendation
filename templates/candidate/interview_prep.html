@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Personalized Interview Preparation - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Card -->
+            <div class="spatial-card p-4 mb-4">
+                <h3 class="fw-bold mb-1 text-heading"><i class="bi bi-question-diamond text-primary me-2"></i>Personalized Technical Interview Preparation</h3>
+                <p class="text-muted-clean small mb-0">AI-generated technical and behavioral interview preparation tailored to your profile and target job</p>
+            </div>
+
+            <!-- Job Selector Form -->
+            <div class="spatial-card p-4 mb-4">
+                <form method="get" action="{% url 'candidate_interview_prep' %}" class="row g-3 align-items-center">
+                    <div class="col-md-9">
+                        <label class="form-label small fw-semibold text-heading">Select Target Job Opening:</label>
+                        <select name="job_id" class="form-select" required>
+                            <option value="">-- Choose an active corporate job opportunity --</option>
+                            {% for j in available_jobs %}
+                            <option value="{{ j.id }}" {% if selected_job and selected_job.id == j.id %}selected{% endif %}>
+                                {{ j.title }} &bull; {{ j.company }} ({{ j.location }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 pt-md-4">
+                        <button type="submit" class="btn btn-spatial-primary w-100">
+                            <i class="bi bi-lightning-charge me-1"></i> Generate Kit
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% if interview_data %}
+            <!-- Selected Job & Focus Areas Summary -->
+            <div class="spatial-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <span class="skill-tag-pill fw-semibold mb-1">
+                            Interview Prep Kit
+                        </span>
+                        <h4 class="fw-bold mb-0 text-heading">{{ selected_job.title }} &bull; {{ selected_job.company }}</h4>
+                    </div>
+                    <span class="skill-tag-pill fw-semibold" style="font-size: 11px;">
+                        Model: {{ interview_data.model_used|default:"Gemini AI" }}
+                    </span>
+                </div>
+
+                <div class="p-3 rounded-3 subcard-box">
+                    <span class="small fw-bold text-muted-clean d-block mb-1">Key Technical Assessment Dimensions:</span>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for f in interview_data.interview_focus_areas %}
+                        <span class="skill-tag-pill text-primary fw-semibold">{{ f }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Questions Cards -->
+            <div class="space-y-3">
+                {% for q in interview_data.questions %}
+                <div class="spatial-card mb-3 p-4">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div>
+                            <span class="skill-tag-pill fw-semibold text-primary">
+                                {{ q.category }}
+                            </span>
+                            <span class="skill-tag-pill">
+                                Difficulty: {{ q.difficulty }}
+                            </span>
+                        </div>
+                        <span class="text-muted-clean small font-mono">Question #{{ forloop.counter }}</span>
+                    </div>
+
+                    <h5 class="fw-bold text-heading mb-3">{{ q.question }}</h5>
+
+                    <!-- Evaluation focus -->
+                    <div class="p-3 rounded-3 mb-3 subcard-box">
+                        <span class="small fw-semibold text-warning d-block mb-1">
+                            <i class="bi bi-eye text-warning me-1"></i> What the Interviewer is Evaluating:
+                        </span>
+                        <span class="small text-body-clean">{{ q.evaluation_focus }}</span>
+                    </div>
+
+                    <!-- Suggested answer outline -->
+                    <div class="p-3 rounded-3 mb-3 subcard-box">
+                        <span class="small fw-semibold text-success d-block mb-1">
+                            <i class="bi bi-journal-check text-success me-1"></i> Suggested Answer Outline:
+                        </span>
+                        <div class="small text-body-clean lh-base">{{ q.suggested_answer_outline }}</div>
+                    </div>
+
+                    <!-- Topics to revise -->
+                    {% if q.revision_topics %}
+                    <div>
+                        <span class="small text-muted-clean me-2"><i class="bi bi-bookmarks me-1"></i>Topics to Revise:</span>
+                        {% for t in q.revision_topics %}
+                        <span class="skill-tag-pill">{{ t }}</span>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-center mt-4">
+                <a href="{% url 'job_detail' selected_job.id %}" class="btn btn-spatial-primary">
+                    <i class="bi bi-arrow-right-circle me-1"></i> Proceed to Apply for {{ selected_job.title }}
+                </a>
+            </div>
+            {% elif selected_job %}
+            <div class="spatial-card p-5 text-center">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <p class="text-muted-clean">Generating personalized interview preparation kit for {{ selected_job.title }}...</p>
+            </div>
+            {% else %}
+            <div class="spatial-card p-5 text-center">
+                <i class="bi bi-question-circle text-muted-clean display-4"></i>
+                <h5 class="fw-bold mt-3 text-heading">Select a target job opening above</h5>
+                <p class="text-muted-clean small">We will synthesize your profile skills with the job description to generate targeted technical questions.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

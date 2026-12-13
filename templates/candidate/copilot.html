@@ -1,0 +1,961 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Career Copilot & Mock Interview Studio{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5 py-3">
+    <!-- Header Hero Card (Bento Style) -->
+    <div class="spatial-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <div class="d-flex items-center gap-2 mb-1">
+                    <span class="badge" style="background-color: var(--neon-mint-subtle); color: var(--neon-mint); border: 1px solid var(--neon-mint-border);">
+                        <i class="bi bi-robot me-1"></i> Google Gemini AI Powered
+                    </span>
+                    <span class="badge" style="background-color: var(--primary-subtle); color: var(--primary-accent); border: 1px solid var(--primary-border);">
+                        Live Candidate Copilot
+                    </span>
+                </div>
+                <h2 class="fw-bold text-heading mb-1">AI Career Copilot & Mock Interview Studio</h2>
+                <p class="text-muted-clean small mb-0">
+                    Practice role-specific mock interviews with instant scoring, optimize resume achievements with the STAR method, and update your profile in one click.
+                </p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'candidate_dashboard' %}" class="btn btn-spatial-outline btn-sm">
+                    <i class="bi bi-arrow-left me-1"></i> Dashboard
+                </a>
+                <a href="{% url 'candidate_recommendations' %}" class="btn btn-spatial-primary btn-sm">
+                    <i class="bi bi-stars me-1"></i> My Recommendations
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert / Toast Banner for Profile Updates -->
+    <div id="copilotAlertBanner" class="alert alert-success alert-dismissible fade show spatial-card mb-4" role="alert" style="display: none; border-color: rgba(16, 185, 129, 0.4);">
+        <i class="bi bi-check-circle-fill text-success me-2 fs-5"></i>
+        <span id="copilotAlertMessage" class="fw-semibold small text-heading">Profile updated successfully!</span>
+        <button type="button" class="btn-close" onclick="document.getElementById('copilotAlertBanner').style.display='none'"></button>
+    </div>
+
+    <!-- Main Studio Grid (12-Col Bento) -->
+    <div class="row g-4">
+        <!-- Left Sidebar: Candidate Context & Mode Switcher (Col 4) -->
+        <div class="col-lg-4">
+            <!-- Studio Mode Switcher Card -->
+            <div class="spatial-card p-3 mb-4">
+                <h6 class="fw-bold text-heading mb-3 small text-uppercase tracking-wider">
+                    <i class="bi bi-toggles me-1 text-primary"></i> Copilot Studio Modes
+                </h6>
+                <div class="nav flex-column nav-pills gap-2" id="copilotTab" role="tablist">
+                    <button class="nav-link active text-start py-2.5 px-3 rounded-3 d-flex align-items-center justify-content-between" id="chat-tab" data-bs-toggle="pill" data-bs-target="#chat-pane" type="button" role="tab">
+                        <div>
+                            <i class="bi bi-chat-dots-fill me-2 text-primary"></i>
+                            <span class="fw-semibold">Career & Tech Chatbot</span>
+                        </div>
+                        <span class="badge bg-secondary-subtle text-muted-clean font-monospace" style="font-size: 10px;">Q&A</span>
+                    </button>
+                    <button class="nav-link text-start py-2.5 px-3 rounded-3 d-flex align-items-center justify-content-between" id="interview-tab" data-bs-toggle="pill" data-bs-target="#interview-pane" type="button" role="tab">
+                        <div>
+                            <i class="bi bi-patch-question-fill me-2 text-success"></i>
+                            <span class="fw-semibold">Interview Answer Scorer</span>
+                        </div>
+                        <span class="badge" style="background-color: var(--neon-mint-subtle); color: var(--neon-mint); font-size: 10px;">10-Pt Rubric</span>
+                    </button>
+                    <button class="nav-link text-start py-2.5 px-3 rounded-3 d-flex align-items-center justify-content-between" id="resume-tab" data-bs-toggle="pill" data-bs-target="#resume-pane" type="button" role="tab">
+                        <div>
+                            <i class="bi bi-file-earmark-diff-fill me-2 text-info"></i>
+                            <span class="fw-semibold">Resume STAR Rewriter</span>
+                        </div>
+                        <span class="badge bg-info-subtle text-info font-monospace" style="font-size: 10px;">X-Y-Z Sync</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Profile & Target Job Grounding Context Card -->
+            <div class="spatial-card p-3 mb-4">
+                <h6 class="fw-bold text-heading mb-2 small text-uppercase tracking-wider">
+                    <i class="bi bi-person-badge me-1 text-primary"></i> Grounding Context
+                </h6>
+                <div class="subcard-box p-3 mb-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold text-heading small">{{ user.get_full_name|default:user.username }}</span>
+                        <span class="badge bg-primary text-white" style="font-size: 10px;">{{ profile.preferred_role|default:"Tech Candidate" }}</span>
+                    </div>
+                    <div class="text-muted-clean small" style="font-size: 11px;">
+                        <div><i class="bi bi-geo-alt me-1"></i> {{ profile.preferred_location|default:"Flexible / Remote" }}</div>
+                        <div><i class="bi bi-mortarboard me-1"></i> {{ profile.education|default:"B.Tech CSE" }}</div>
+                    </div>
+                    <hr class="my-2" style="border-color: var(--card-border);">
+                    <div class="small fw-semibold text-heading mb-1" style="font-size: 11px;">Profile Skills:</div>
+                    <div class="d-flex flex-wrap gap-1">
+                        {% for s in profile.skills.split|slice:":6" %}
+                        <span class="skill-tag-pill" style="font-size: 11px;">{{ s|cut:"," }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Grounding Job Selection -->
+                <label class="form-label small fw-semibold text-heading mb-1">
+                    Target Job Alignment (Optional):
+                </label>
+                <select id="contextJobSelect" class="form-select form-select-sm">
+                    <option value="">-- No specific job (General Tech) --</option>
+                    {% for j in context_jobs %}
+                    <option value="{{ j.id }}" data-title="{{ j.title }}" data-company="{{ j.company }}">
+                        {{ j.title }} at {{ j.company }} ({{ j.location }})
+                    </option>
+                    {% endfor %}
+                </select>
+                <div class="form-text text-muted-clean" style="font-size: 11px;">
+                    Selecting a job primes Gemini with that employer's exact tech stack.
+                </div>
+            </div>
+
+            <!-- Quick Practice Questions Shelf -->
+            <div class="spatial-card p-3">
+                <h6 class="fw-bold text-heading mb-2 small text-uppercase tracking-wider">
+                    <i class="bi bi-lightning-charge me-1" style="color: var(--neon-mint);"></i> Quick Question Shelf
+                </h6>
+                <div class="list-group list-group-flush">
+                    {% for item in sample_questions %}
+                    <button type="button" class="list-group-item list-group-item-action bg-transparent border-0 px-2 py-2 text-start quick-q-btn" data-question="{{ item.q }}" style="border-radius: 8px;">
+                        <span class="badge bg-secondary-subtle text-muted-clean mb-1" style="font-size: 9px;">{{ item.category }}</span>
+                        <div class="small text-body-clean text-truncate" style="font-size: 12px;">{{ item.q }}</div>
+                    </button>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Main Interactive Area (Col 8) -->
+        <div class="col-lg-8">
+            <div class="tab-content" id="copilotTabContent">
+                
+                <!-- TAB 1: CONVERSATIONAL CAREER CHATBOT -->
+                <div class="tab-pane fade show active" id="chat-pane" role="tabpanel">
+                    <div class="spatial-card p-4 d-flex flex-column" style="min-height: 640px;">
+                        <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-3" style="border-color: var(--card-border);">
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="w-8 h-8 rounded-circle d-flex align-items-center justify-content-center text-white" style="background-color: var(--primary-accent); width: 32px; height: 32px;">
+                                    <i class="bi bi-robot"></i>
+                                </div>
+                                <div>
+                                    <h6 class="fw-bold text-heading mb-0">Career Copilot Chat</h6>
+                                    <span class="text-muted-clean" style="font-size: 11px;">Online &bull; Context-Aware Career Advisor</span>
+                                </div>
+                            </div>
+                            <button id="clearChatBtn" class="btn btn-sm btn-spatial-outline py-1 px-2" style="font-size: 12px;">
+                                <i class="bi bi-trash3 me-1"></i> Clear
+                            </button>
+                        </div>
+
+                        <!-- Chat Messages Container -->
+                        <div id="chatMessages" class="flex-grow-1 overflow-y-auto mb-3 pe-2" style="max-height: 440px; min-height: 380px;">
+                            <!-- Welcome Message -->
+                            <div class="d-flex gap-2 mb-3">
+                                <div class="rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: var(--primary-accent); width: 28px; height: 28px; font-size: 12px;">
+                                    <i class="bi bi-robot"></i>
+                                </div>
+                                <div class="subcard-box p-3 rounded-4" style="max-width: 85%;">
+                                    <div class="fw-semibold text-heading small mb-1">Career Copilot</div>
+                                    <p class="small text-body-clean mb-2">
+                                        Hi {{ user.first_name|default:user.username }}! I am your AI Career Copilot. I know you're targeting <strong>{{ profile.preferred_role|default:"Tech roles" }}</strong> with skills in <code>{{ profile.skills|default:"Python, SQL" }}</code>.
+                                    </p>
+                                    <p class="small text-body-clean mb-0">
+                                        You can ask me to:
+                                        <br>&bull; <em>"Test me with an interview question on {{ profile.skills|default:'Python' }}"</em>
+                                        <br>&bull; <em>"Critique my STAR bullet point for a machine learning project"</em>
+                                        <br>&bull; <em>"Explain how to negotiate salary for my experience level"</em>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Suggested Chips -->
+                        <div class="d-flex flex-wrap gap-1.5 mb-2.5">
+                            <button class="btn btn-sm subcard-box border py-1 px-2 text-muted-clean chat-prompt-chip" style="font-size: 11px;">
+                                💡 Conduct a 5-min mock interview
+                            </button>
+                            <button class="btn btn-sm subcard-box border py-1 px-2 text-primary chat-prompt-chip" style="font-size: 11px;">
+                                📝 Refine my project into STAR resume bullets
+                            </button>
+                            {% if has_uploaded_resume %}
+                            <button class="btn btn-sm subcard-box border py-1 px-2 text-info chat-prompt-chip" style="font-size: 11px;">
+                                📄 Extract 3 high-impact bullets from my uploaded resume
+                            </button>
+                            {% endif %}
+                            <button class="btn btn-sm subcard-box border py-1 px-2 text-muted-clean chat-prompt-chip" style="font-size: 11px;">
+                                ⚡ Make this bullet quantifiable: Built a job recommendation engine in Python
+                            </button>
+                        </div>
+
+                        <!-- Message Input Form -->
+                        <form id="chatForm" class="d-flex gap-2">
+                            <input type="text" id="chatInput" class="form-control" placeholder="Ask your Copilot a career or interview question..." autocomplete="off">
+                            <button type="submit" id="chatSendBtn" class="btn btn-spatial-primary px-3 flex-shrink-0">
+                                <i class="bi bi-send-fill me-1"></i> Send
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- TAB 2: INTERVIEW ANSWER EVALUATOR & SCORER -->
+                <div class="tab-pane fade" id="interview-pane" role="tabpanel">
+                    <div class="spatial-card p-4">
+                        <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-4" style="border-color: var(--card-border);">
+                            <div>
+                                <h5 class="fw-bold text-heading mb-1"><i class="bi bi-patch-question text-success me-2"></i>Mock Interview Answer Evaluator</h5>
+                                <p class="text-muted-clean small mb-0">Submit your spoken or written answer. Get an instant score out of 10, strengths breakdown, missing technical keywords, and a hiring manager model answer.</p>
+                            </div>
+                            <span class="badge" style="background-color: var(--neon-mint-subtle); color: var(--neon-mint); border: 1px solid var(--neon-mint-border);">
+                                10-Point Technical Rubric
+                            </span>
+                        </div>
+
+                        <form id="evalForm" class="mb-4">
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-heading d-flex justify-content-between">
+                                    <span>Interview Question *</span>
+                                    <button type="button" id="randomizeQBtn" class="btn btn-link p-0 text-decoration-none small text-primary" style="font-size: 11px;">
+                                        <i class="bi bi-arrow-repeat me-1"></i> Pick Another Question
+                                    </button>
+                                </label>
+                                <textarea id="evalQuestion" class="form-control" rows="2" placeholder="e.g. Explain how gradient descent optimizes weights in neural networks, and why learning rate choice is critical.">Explain how gradient descent optimizes weights in neural networks, and why learning rate choice is critical.</textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label small fw-semibold text-heading d-flex justify-content-between">
+                                    <span>Your Candidate Answer *</span>
+                                    <span id="evalWordCount" class="text-muted-clean small">0 words</span>
+                                </label>
+                                <textarea id="evalAnswer" class="form-control" rows="5" placeholder="Type your answer here as if you were speaking to the technical interviewer..."></textarea>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="text-muted-clean small" style="font-size: 11px;">
+                                    <i class="bi bi-info-circle me-1"></i> Aim for at least 35-50 words including technical trade-offs and complexity.
+                                </div>
+                                <button type="submit" id="evalSubmitBtn" class="btn btn-spatial-primary px-4 py-2">
+                                    <i class="bi bi-check2-circle me-1"></i> Grade & Score My Answer
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Evaluation Results Box (Hidden until scored) -->
+                        <div id="evalResultsBox" style="display: none;" class="subcard-box p-4 rounded-3 border">
+                            <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-3 border-bottom" style="border-color: var(--card-border);">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-3 px-3 py-2 text-center" style="background-color: var(--neon-mint-subtle); border: 1px solid var(--neon-mint-border);">
+                                        <div class="h2 fw-bold mb-0 font-monospace" style="color: var(--neon-mint);" id="evalScoreDisplay">--</div>
+                                        <div class="text-uppercase" style="font-size: 9px; letter-spacing: 0.05em; color: var(--neon-mint);">Score / 10</div>
+                                    </div>
+                                    <div>
+                                        <div class="small fw-semibold text-heading" id="evalRatingDisplay">Rating</div>
+                                        <p class="small text-muted-clean mb-0" id="evalVerdictDisplay">Summary verdict</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3" style="background-color: rgba(16, 185, 129, 0.08); border: 1px solid rgba(16, 185, 129, 0.2);">
+                                        <h6 class="fw-semibold text-success small mb-2"><i class="bi bi-check-circle me-1"></i> Key Strengths Observed</h6>
+                                        <ul class="small mb-0 ps-3 text-body-clean" id="evalStrengthsList"></ul>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="p-3 rounded-3" style="background-color: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.2);">
+                                        <h6 class="fw-semibold text-warning small mb-2"><i class="bi bi-lightbulb me-1"></i> Areas to Elevate</h6>
+                                        <ul class="small mb-0 ps-3 text-body-clean" id="evalImprovementsList"></ul>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <span class="small fw-semibold text-heading me-2">Missing Key Technical Concepts:</span>
+                                <div id="evalKeywordsList" class="d-inline-flex flex-wrap gap-1 mt-1"></div>
+                            </div>
+
+                            <!-- Model Answer -->
+                            <div class="p-3 rounded-3 mb-3" style="background-color: var(--surface-card); border: 1px solid var(--card-border);">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="small fw-bold text-heading"><i class="bi bi-star-fill text-warning me-1"></i> Benchmark Model Answer</span>
+                                    <button class="btn btn-sm btn-spatial-outline py-0 px-2" style="font-size: 10px;" onclick="navigator.clipboard.writeText(document.getElementById('evalModelAnswer').textContent)">
+                                        <i class="bi bi-clipboard"></i> Copy
+                                    </button>
+                                </div>
+                                <p class="small text-body-clean mb-0" id="evalModelAnswer"></p>
+                            </div>
+
+                            <!-- Follow-up Question -->
+                            <div class="p-3 rounded-3" style="background-color: rgba(14, 165, 233, 0.08); border: 1px solid rgba(14, 165, 233, 0.2);">
+                                <span class="small fw-semibold text-primary"><i class="bi bi-arrow-right-circle me-1"></i> Likely Interviewer Follow-Up:</span>
+                                <p class="small text-body-clean mb-0 mt-1" id="evalFollowUp"></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TAB 3: RESUME STAR METHOD REWRITER & PROFILE SYNC -->
+                <div class="tab-pane fade" id="resume-pane" role="tabpanel">
+                    <div class="spatial-card p-4">
+                        <div class="d-flex justify-content-between align-items-center pb-3 border-bottom mb-4" style="border-color: var(--card-border);">
+                            <div>
+                                <h5 class="fw-bold text-heading mb-1"><i class="bi bi-file-earmark-diff text-info me-2"></i>Resume STAR Rewriter & Profile Sync</h5>
+                                <p class="text-muted-clean small mb-0">Transform raw resume bullets into high-impact achievements using Google's X-Y-Z STAR formula, and directly update your candidate profile.</p>
+                            </div>
+                        </div>
+
+                        <!-- Uploaded Resume Connection Banner -->
+                        {% if has_uploaded_resume %}
+                        <div class="subcard-box p-3 mb-4 rounded-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border: 1px solid var(--primary-border);">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <span class="d-inline-flex p-2 rounded-2 bg-primary bg-opacity-10 text-primary">
+                                    <i class="bi bi-file-earmark-pdf-fill fs-5"></i>
+                                </span>
+                                <div>
+                                    <div class="small fw-bold text-heading">Uploaded Resume on File: <span class="text-primary">{{ resume_file_name|default:"Parsed PDF Document" }}</span></div>
+                                    <div class="text-muted-clean" style="font-size: 11px;">Extracted text stored in database &bull; <span id="storedResumeWordCount">{{ resume_extracted_text.split|length }} words available</span></div>
+                                </div>
+                            </div>
+                            <div class="d-flex gap-2">
+                                <button type="button" id="loadStoredResumeBtn" class="btn btn-sm btn-spatial-primary py-1 px-3" style="font-size: 12px;">
+                                    <i class="bi bi-box-arrow-in-down me-1"></i> Load Into Editor
+                                </button>
+                                <button type="button" class="btn btn-sm btn-spatial-outline py-1 px-2.5" style="font-size: 12px;" data-bs-toggle="collapse" data-bs-target="#storedResumeCollapse">
+                                    <i class="bi bi-eye me-1"></i> View Stored Text
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="collapse mb-4" id="storedResumeCollapse">
+                            <div class="subcard-box p-3 rounded-3 border">
+                                <div class="d-flex justify-content-between align-items-center mb-2 pb-1 border-bottom" style="border-color: var(--card-border);">
+                                    <span class="small fw-bold text-heading" style="font-size: 11px;"><i class="bi bi-database-check text-success me-1"></i> Active Resume Text in Database:</span>
+                                    <span class="badge" style="background-color: var(--neon-mint-subtle); color: var(--neon-mint); font-size: 10px;">Synced &bull; Used across AI Features</span>
+                                </div>
+                                <div id="storedResumeTextDisplay" class="text-body-clean" style="font-size: 12px; font-family: monospace; max-height: 220px; overflow-y: auto; white-space: pre-wrap;">{{ resume_extracted_text }}</div>
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="p-3 mb-4 rounded-3 subcard-box d-flex justify-content-between align-items-center" style="font-size: 12px;">
+                            <span class="text-muted-clean"><i class="bi bi-info-circle me-1 text-primary"></i> No PDF resume uploaded yet. Paste text below, or upload a resume to auto-populate.</span>
+                            <a href="{% url 'candidate_resume' %}" class="btn btn-sm btn-spatial-outline py-1 px-2.5" style="font-size: 11px;">
+                                <i class="bi bi-upload me-1"></i> Upload PDF Resume
+                            </a>
+                        </div>
+                        {% endif %}
+
+                        <form id="resumeForm" class="mb-4">
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <label class="form-label small fw-semibold text-heading mb-0">Resume Bullet Point or Project Text to Edit *</label>
+                                    <button type="button" id="clearEditorBtn" class="btn btn-link p-0 text-decoration-none small text-muted-clean" style="font-size: 11px;">
+                                        <i class="bi bi-x-circle me-1"></i> Clear
+                                    </button>
+                                </div>
+                                <textarea id="resumeInputText" class="form-control" rows="4" placeholder="e.g. Worked on a python machine learning system that recommends jobs to candidates using scikit-learn.">Worked on a python machine learning system that recommends jobs to candidates using scikit-learn.</textarea>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-heading">Target Role</label>
+                                    <input type="text" id="resumeTargetRole" class="form-control form-control-sm" value="{{ profile.preferred_role|default:'Machine Learning Engineer' }}">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold text-heading">Optimization Goal</label>
+                                    <select id="resumeGoal" class="form-select form-select-sm">
+                                        <option value="Optimize with STAR method and quantified metrics">STAR Method & Quantified Metrics (Recommended)</option>
+                                        <option value="Focus on deep technical keywords and architecture">Technical Keyword & Architecture Focus</option>
+                                        <option value="Make it high-impact, punchy and executive">Executive Concise (1-Liner)</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between align-items-center">
+                                <button type="button" id="saveRawDraftToResumeBtn" class="btn btn-spatial-outline btn-sm py-1.5 px-3" style="font-size: 12px;">
+                                    <i class="bi bi-floppy me-1"></i> Save Draft Text to Stored Resume
+                                </button>
+                                <button type="submit" id="resumeSubmitBtn" class="btn btn-spatial-primary px-4 py-2">
+                                    <i class="bi bi-stars me-1"></i> Transform with STAR Formula
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Rewritten Variations Box (Hidden until generated) -->
+                        <div id="resumeResultsBox" style="display: none;" class="subcard-box p-4 rounded-3 border">
+                            <h6 class="fw-bold text-heading mb-3"><i class="bi bi-check2-all text-primary me-1"></i> Optimized Variations for Your Resume</h6>
+
+                            <!-- Variant 1: STAR Impact -->
+                            <div class="spatial-card p-3 mb-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="badge" style="background-color: var(--neon-mint-subtle); color: var(--neon-mint); font-size: 10px;">Variation 1: Google X-Y-Z / STAR Impact</span>
+                                    <div class="d-flex gap-1.5">
+                                        <button class="btn btn-sm btn-spatial-outline py-0.5 px-2" style="font-size: 11px;" onclick="copyCardText('starVersionText')">
+                                            <i class="bi bi-clipboard"></i> Copy
+                                        </button>
+                                        <button class="btn btn-sm btn-spatial-primary py-0.5 px-2 apply-profile-btn" data-field="projects" data-target="starVersionText" style="font-size: 11px;">
+                                            <i class="bi bi-person-check-fill me-1"></i> Save to Profile Projects
+                                        </button>
+                                        <button class="btn btn-sm btn-spatial-outline py-0.5 px-2 apply-profile-btn" data-field="bio" data-target="starVersionText" style="font-size: 11px;">
+                                            <i class="bi bi-person-lines-fill me-1"></i> Save as Bio
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="small text-body-clean mb-0 fw-medium" id="starVersionText"></p>
+                            </div>
+
+                            <!-- Variant 2: Technical Focused -->
+                            <div class="spatial-card p-3 mb-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="badge" style="background-color: var(--primary-subtle); color: var(--primary-accent); font-size: 10px;">Variation 2: Architecture & Keyword Rich</span>
+                                    <div class="d-flex gap-1.5">
+                                        <button class="btn btn-sm btn-spatial-outline py-0.5 px-2" style="font-size: 11px;" onclick="copyCardText('techVersionText')">
+                                            <i class="bi bi-clipboard"></i> Copy
+                                        </button>
+                                        <button class="btn btn-sm btn-spatial-primary py-0.5 px-2 apply-profile-btn" data-field="projects" data-target="techVersionText" style="font-size: 11px;">
+                                            <i class="bi bi-person-check-fill me-1"></i> Save to Profile Projects
+                                        </button>
+                                        <button class="btn btn-sm btn-spatial-outline py-0.5 px-2 apply-profile-btn" data-field="bio" data-target="techVersionText" style="font-size: 11px;">
+                                            <i class="bi bi-person-lines-fill me-1"></i> Save as Bio
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="small text-body-clean mb-0 fw-medium" id="techVersionText"></p>
+                            </div>
+
+                            <!-- Variant 3: Executive Concise -->
+                            <div class="spatial-card p-3 mb-3">
+                                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                                    <span class="badge bg-secondary-subtle text-muted-clean font-monospace" style="font-size: 10px;">Variation 3: Executive Concise</span>
+                                    <div class="d-flex gap-1.5">
+                                        <button class="btn btn-sm btn-spatial-outline py-0.5 px-2" style="font-size: 11px;" onclick="copyCardText('execVersionText')">
+                                            <i class="bi bi-clipboard"></i> Copy
+                                        </button>
+                                        <button class="btn btn-sm btn-spatial-primary py-0.5 px-2 apply-profile-btn" data-field="projects" data-target="execVersionText" style="font-size: 11px;">
+                                            <i class="bi bi-person-check-fill me-1"></i> Save to Profile Projects
+                                        </button>
+                                    </div>
+                                </div>
+                                <p class="small text-body-clean mb-0 fw-medium" id="execVersionText"></p>
+                            </div>
+
+                            <!-- Feedback & Metrics Suggestion Box -->
+                            <div class="p-3 rounded-3" style="background-color: var(--surface-card); border: 1px solid var(--card-border);">
+                                <h6 class="fw-semibold text-heading small mb-1"><i class="bi bi-graph-up-arrow text-primary me-1"></i> Quantifiable Metrics to Plug In:</h6>
+                                <ul class="small mb-0 ps-3 text-body-clean" id="resumeMetricsList"></ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+{{ resume_extracted_text|json_script:"storedResumeData" }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const csrfToken = '{{ csrf_token }}';
+    const apiUrl = '{% url "candidate_copilot_api" %}';
+
+    // Safely retrieve stored resume extracted text from json_script tag
+    const storedResumeEl = document.getElementById('storedResumeData');
+    let storedResumeText = '';
+    if (storedResumeEl) {
+        try {
+            storedResumeText = JSON.parse(storedResumeEl.textContent) || '';
+        } catch (e) {
+            storedResumeText = storedResumeEl.textContent || '';
+        }
+    }
+
+    function showBannerMessage(msg, isSuccess = true) {
+        const banner = document.getElementById('copilotAlertBanner');
+        const msgEl = document.getElementById('copilotAlertMessage');
+        msgEl.textContent = msg;
+        banner.className = 'alert alert-' + (isSuccess ? 'success' : 'danger') + ' alert-dismissible fade show spatial-card mb-4';
+        banner.style.display = 'block';
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    // Helper: Copy text
+    window.copyCardText = function(elementId) {
+        const text = document.getElementById(elementId).innerText;
+        navigator.clipboard.writeText(text);
+        showBannerMessage('Copied to clipboard!', true);
+    };
+
+    // Quick question shelf handler
+    document.querySelectorAll('.quick-q-btn').forEach(btn => {
+        btn.addEventListener('click', function () {
+            const q = this.getAttribute('data-question');
+            const interviewTab = new bootstrap.Tab(document.getElementById('interview-tab'));
+            interviewTab.show();
+            document.getElementById('evalQuestion').value = q;
+            document.getElementById('evalAnswer').focus();
+        });
+    });
+
+    // -------------------------------------------------------------
+    // TAB 1: Chatbot Logic (Gemini Flash & STAR Bullet Refinement)
+    // -------------------------------------------------------------
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const chatSendBtn = document.getElementById('chatSendBtn');
+    const chatMessages = document.getElementById('chatMessages');
+    const contextJobSelect = document.getElementById('contextJobSelect');
+
+    chatForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const msg = chatInput.value.trim();
+        if (!msg) return;
+
+        appendMessage('user', msg);
+        chatInput.value = '';
+        chatSendBtn.disabled = true;
+
+        const loadingDiv = document.createElement('div');
+        loadingDiv.className = 'd-flex gap-2 mb-3 text-muted-clean small align-items-center';
+        loadingDiv.id = 'chatLoading';
+        loadingDiv.innerHTML = '<span class="spinner-border spinner-border-sm"></span> <em>Copilot (Gemini Flash) is analyzing and composing...</em>';
+        chatMessages.appendChild(loadingDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        try {
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    action: 'chat',
+                    message: msg,
+                    job_id: contextJobSelect.value || null
+                })
+            });
+            const data = await res.json();
+            const loader = document.getElementById('chatLoading');
+            if (loader) loader.remove();
+
+            if (data.status === 'ok') {
+                appendMessage('copilot', data.data.reply, data.data.bullet_points || []);
+            } else {
+                appendMessage('copilot', '⚠️ Error: ' + (data.message || 'Unable to get response.'));
+            }
+        } catch (err) {
+            const loader = document.getElementById('chatLoading');
+            if (loader) loader.remove();
+            appendMessage('copilot', '⚠️ Network error communicating with Copilot server.');
+        } finally {
+            chatSendBtn.disabled = false;
+        }
+    });
+
+    function appendMessage(sender, text, bulletPoints = []) {
+        const row = document.createElement('div');
+        row.className = 'd-flex gap-2 mb-3 ' + (sender === 'user' ? 'justify-content-end' : '');
+        
+        let formatted = text
+            .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+            .replace(/`(.*?)`/g, '<code class="px-1">$1</code>')
+            .replace(/\n\n/g, '<br><br>')
+            .replace(/\n[•\-\*]\s+/g, '<br>&bull; ')
+            .replace(/\n\d+\.\s+/g, '<br>&bull; ');
+
+        if (sender === 'user') {
+            row.innerHTML = `
+                <div class="p-3 rounded-4 text-white" style="background-color: var(--primary-accent); max-width: 80%;">
+                    <p class="small mb-0">${text}</p>
+                </div>
+            `;
+        } else {
+            let bulletsHtml = '';
+            if (bulletPoints && bulletPoints.length > 0) {
+                bulletsHtml = `
+                    <div class="mt-3 pt-2.5 border-top" style="border-color: var(--card-border);">
+                        <div class="d-flex align-items-center justify-content-between mb-2">
+                            <span class="small fw-bold text-heading" style="font-size: 11px;">
+                                <i class="bi bi-stars text-primary me-1"></i> Quick-Add Bullet Points to Your Profile:
+                            </span>
+                        </div>
+                        <div class="d-flex flex-column gap-2">
+                            ${bulletPoints.map((b) => `
+                                <div class="p-2.5 rounded-3 subcard-box border d-flex flex-wrap justify-content-between align-items-center gap-2">
+                                    <span class="small text-body-clean" style="font-size: 11px; flex: 1 1 220px;">
+                                        &bull; ${b}
+                                    </span>
+                                    <div class="d-flex gap-1.5 flex-shrink-0">
+                                        <button type="button" class="btn btn-sm btn-spatial-primary py-0.5 px-2 chat-add-bullet-btn" data-content="${encodeURIComponent(b)}" style="font-size: 10px;">
+                                            <i class="bi bi-plus-circle me-1"></i> Add to Profile
+                                        </button>
+                                        <button type="button" class="btn btn-sm btn-spatial-outline py-0.5 px-1.5" style="font-size: 10px;" onclick="navigator.clipboard.writeText(decodeURIComponent('${encodeURIComponent(b)}')); showBannerMessage('Copied bullet to clipboard!', true);">
+                                            <i class="bi bi-clipboard"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            row.innerHTML = `
+                <div class="rounded-circle text-white d-flex align-items-center justify-content-center flex-shrink-0" style="background-color: var(--primary-accent); width: 28px; height: 28px; font-size: 12px;">
+                    <i class="bi bi-robot"></i>
+                </div>
+                <div class="subcard-box p-3 rounded-4" style="max-width: 85%;">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="fw-semibold text-heading small">Career Copilot</span>
+                        <span class="badge font-monospace" style="background-color: var(--primary-subtle); color: var(--primary-accent); font-size: 9px;">Gemini Flash</span>
+                    </div>
+                    <div class="small text-body-clean">${formatted}</div>
+                    ${bulletsHtml}
+                </div>
+            `;
+        }
+        chatMessages.appendChild(row);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+
+        // Attach event listeners to new chat add bullet buttons
+        row.querySelectorAll('.chat-add-bullet-btn').forEach(btn => {
+            btn.addEventListener('click', async function () {
+                const bulletContent = decodeURIComponent(this.getAttribute('data-content'));
+                this.disabled = true;
+                this.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Adding...';
+                try {
+                    const res = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                        body: JSON.stringify({
+                            action: 'apply_to_profile',
+                            field: 'projects',
+                            content: bulletContent
+                        })
+                    });
+                    const d = await res.json();
+                    if (d.status === 'ok') {
+                        this.className = 'btn btn-sm btn-outline-success py-0.5 px-2';
+                        this.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Added to Profile!';
+                        showBannerMessage('Added bullet point to your Candidate Profile Projects! Job match scores are updated.', true);
+                    } else {
+                        this.disabled = false;
+                        this.innerHTML = '<i class="bi bi-plus-circle me-1"></i> Retry';
+                        alert('Error: ' + (d.message || 'Failed to update'));
+                    }
+                } catch (err) {
+                    this.disabled = false;
+                    this.innerHTML = '<i class="bi bi-plus-circle me-1"></i> Retry';
+                    alert('Network error adding to profile');
+                }
+            });
+        });
+    }
+
+    document.querySelectorAll('.chat-prompt-chip').forEach(chip => {
+        chip.addEventListener('click', function () {
+            chatInput.value = this.innerText.replace(/^[^\w]+/, '').trim();
+            chatForm.dispatchEvent(new Event('submit'));
+        });
+    });
+
+    document.getElementById('clearChatBtn').addEventListener('click', function () {
+        chatMessages.innerHTML = '';
+    });
+
+    // -------------------------------------------------------------
+    // TAB 2: Interview Answer Scorer Logic
+    // -------------------------------------------------------------
+    const evalForm = document.getElementById('evalForm');
+    const evalQuestion = document.getElementById('evalQuestion');
+    const evalAnswer = document.getElementById('evalAnswer');
+    const evalWordCount = document.getElementById('evalWordCount');
+    const evalSubmitBtn = document.getElementById('evalSubmitBtn');
+    const evalResultsBox = document.getElementById('evalResultsBox');
+
+    evalAnswer.addEventListener('input', function () {
+        const words = this.value.trim().split(/\s+/).filter(w => w.length > 0);
+        evalWordCount.textContent = words.length + ' words';
+    });
+
+    evalForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const q = evalQuestion.value.trim();
+        const a = evalAnswer.value.trim();
+        if (!q || !a) {
+            alert('Please provide both the question and your answer.');
+            return;
+        }
+
+        evalSubmitBtn.disabled = true;
+        evalSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Grading...';
+
+        try {
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    action: 'evaluate_answer',
+                    question: q,
+                    answer: a,
+                    job_id: contextJobSelect.value || null
+                })
+            });
+            const data = await res.json();
+            if (data.status === 'ok') {
+                const r = data.data;
+                document.getElementById('evalScoreDisplay').textContent = r.score;
+                document.getElementById('evalRatingDisplay').textContent = r.rating;
+                document.getElementById('evalVerdictDisplay').textContent = r.verdict_summary;
+
+                const sList = document.getElementById('evalStrengthsList');
+                sList.innerHTML = '';
+                (r.strengths || []).forEach(s => {
+                    const li = document.createElement('li');
+                    li.textContent = s;
+                    sList.appendChild(li);
+                });
+
+                const iList = document.getElementById('evalImprovementsList');
+                iList.innerHTML = '';
+                (r.areas_for_improvement || []).forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    iList.appendChild(li);
+                });
+
+                const kList = document.getElementById('evalKeywordsList');
+                kList.innerHTML = '';
+                (r.missing_technical_keywords || []).forEach(k => {
+                    const span = document.createElement('span');
+                    span.className = 'skill-tag-pill';
+                    span.style.color = '#FB7185';
+                    span.style.borderColor = 'rgba(244, 63, 94, 0.3)';
+                    span.textContent = k;
+                    kList.appendChild(span);
+                });
+
+                document.getElementById('evalModelAnswer').textContent = r.model_answer;
+                document.getElementById('evalFollowUp').textContent = r.follow_up_question;
+
+                evalResultsBox.style.display = 'block';
+                evalResultsBox.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('Evaluation error: ' + (data.message || 'Unknown error'));
+            }
+        } catch (err) {
+            alert('Network error while grading answer.');
+        } finally {
+            evalSubmitBtn.disabled = false;
+            evalSubmitBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Grade & Score My Answer';
+        }
+    });
+
+    // -------------------------------------------------------------
+    // TAB 3: Resume STAR Rewriter & Profile Sync Logic
+    // -------------------------------------------------------------
+    const resumeForm = document.getElementById('resumeForm');
+    const resumeInputText = document.getElementById('resumeInputText');
+    const resumeTargetRole = document.getElementById('resumeTargetRole');
+    const resumeGoal = document.getElementById('resumeGoal');
+    const resumeSubmitBtn = document.getElementById('resumeSubmitBtn');
+    const resumeResultsBox = document.getElementById('resumeResultsBox');
+    const loadStoredResumeBtn = document.getElementById('loadStoredResumeBtn');
+    const clearEditorBtn = document.getElementById('clearEditorBtn');
+    const saveRawDraftToResumeBtn = document.getElementById('saveRawDraftToResumeBtn');
+
+    // Load stored resume text from database into editor
+    if (loadStoredResumeBtn) {
+        loadStoredResumeBtn.addEventListener('click', function () {
+            if (storedResumeText && storedResumeText.trim().length > 0) {
+                resumeInputText.value = storedResumeText.trim();
+                showBannerMessage('Loaded your parsed resume text into the editor. You can now edit or transform any section!', true);
+                resumeInputText.focus();
+                resumeInputText.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            } else {
+                showBannerMessage('No extracted resume text found. Please upload a PDF resume first at the Resume page.', false);
+            }
+        });
+    }
+
+    if (clearEditorBtn) {
+        clearEditorBtn.addEventListener('click', function () {
+            resumeInputText.value = '';
+            resumeInputText.focus();
+        });
+    }
+
+    // Save current editor text back into stored resume
+    if (saveRawDraftToResumeBtn) {
+        saveRawDraftToResumeBtn.addEventListener('click', async function () {
+            const text = resumeInputText.value.trim();
+            if (!text) {
+                alert('Editor is empty. Please enter or edit resume text first.');
+                return;
+            }
+            const origHtml = saveRawDraftToResumeBtn.innerHTML;
+            saveRawDraftToResumeBtn.disabled = true;
+            saveRawDraftToResumeBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving to Database...';
+
+            try {
+                const res = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
+                    body: JSON.stringify({ action: 'apply_to_profile', field: 'resume_text', content: text })
+                });
+                const data = await res.json();
+                if (data.status === 'ok') {
+                    // 1. Update in-memory storedResumeText variable
+                    storedResumeText = text;
+
+                    // 2. Update the "View Stored Text" DOM container
+                    const textDisplay = document.getElementById('storedResumeTextDisplay');
+                    if (textDisplay) {
+                        textDisplay.textContent = text;
+                    }
+
+                    // 3. Update the word count display in the banner
+                    const wordsCount = text.split(/\s+/).filter(w => w.length > 0).length;
+                    const wordCountEl = document.getElementById('storedResumeWordCount');
+                    if (wordCountEl) {
+                        wordCountEl.textContent = `${wordsCount} words available (Just updated)`;
+                    }
+
+                    // 4. Open the collapse drawer so the user sees the updated text immediately
+                    const collapseEl = document.getElementById('storedResumeCollapse');
+                    if (collapseEl && !collapseEl.classList.contains('show')) {
+                        const bsCollapse = new bootstrap.Collapse(collapseEl, { toggle: true });
+                    }
+
+                    // 5. Visual feedback on button and banner
+                    saveRawDraftToResumeBtn.className = 'btn btn-outline-success btn-sm py-1.5 px-3';
+                    saveRawDraftToResumeBtn.innerHTML = '<i class="bi bi-check2-circle me-1"></i> Saved to Stored Resume!';
+                    showBannerMessage(`Success! Saved ${wordsCount} words into your stored resume database record. It is actively synced with your AI Copilot and Recommendations.`, true);
+
+                    setTimeout(() => {
+                        saveRawDraftToResumeBtn.className = 'btn btn-spatial-outline btn-sm py-1.5 px-3';
+                        saveRawDraftToResumeBtn.innerHTML = origHtml;
+                    }, 4000);
+                } else {
+                    alert('Error saving: ' + (data.message || 'Unknown error'));
+                    saveRawDraftToResumeBtn.innerHTML = origHtml;
+                }
+            } catch (err) {
+                alert('Network error while saving to stored resume.');
+                saveRawDraftToResumeBtn.innerHTML = origHtml;
+            } finally {
+                saveRawDraftToResumeBtn.disabled = false;
+            }
+        });
+    }
+
+    // Transform with STAR formula
+    resumeForm.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        const text = resumeInputText.value.trim();
+        if (!text) {
+            alert('Please paste or load resume text to optimize.');
+            return;
+        }
+
+        resumeSubmitBtn.disabled = true;
+        resumeSubmitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Optimizing...';
+
+        try {
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    action: 'edit_resume',
+                    text: text,
+                    target_role: resumeTargetRole.value,
+                    instruction: resumeGoal.value
+                })
+            });
+            const data = await res.json();
+            if (data.status === 'ok') {
+                const r = data.data;
+                document.getElementById('starVersionText').textContent = r.star_optimized_version;
+                document.getElementById('techVersionText').textContent = r.technical_focused_version;
+                document.getElementById('execVersionText').textContent = r.executive_concise_version;
+
+                const mList = document.getElementById('resumeMetricsList');
+                mList.innerHTML = '';
+                (r.suggested_metrics_to_add || []).forEach(m => {
+                    const li = document.createElement('li');
+                    li.textContent = m;
+                    mList.appendChild(li);
+                });
+
+                resumeResultsBox.style.display = 'block';
+                resumeResultsBox.scrollIntoView({ behavior: 'smooth' });
+            } else {
+                alert('Rewriter error: ' + (data.message || 'Unknown error'));
+            }
+        } catch (err) {
+            alert('Network error optimizing resume text.');
+        } finally {
+            resumeSubmitBtn.disabled = false;
+            resumeSubmitBtn.innerHTML = '<i class="bi bi-stars me-1"></i> Transform with STAR Formula';
+        }
+    });
+
+    // Apply rewritten version directly to candidate profile
+    document.addEventListener('click', async function (e) {
+        const btn = e.target.closest('.apply-profile-btn');
+        if (!btn) return;
+
+        const field = btn.getAttribute('data-field');
+        const targetId = btn.getAttribute('data-target');
+        const content = document.getElementById(targetId).innerText.trim();
+
+        if (!content) return;
+
+        btn.disabled = true;
+        const originalHtml = btn.innerHTML;
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Saving...';
+
+        try {
+            const res = await fetch(apiUrl, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': csrfToken
+                },
+                body: JSON.stringify({
+                    action: 'apply_to_profile',
+                    field: field,
+                    content: content
+                })
+            });
+            const data = await res.json();
+            if (data.status === 'ok') {
+                showBannerMessage(data.message, true);
+                btn.innerHTML = '<i class="bi bi-check2"></i> Saved!';
+                btn.classList.remove('btn-spatial-primary');
+                btn.classList.add('btn-success');
+            } else {
+                alert('Failed to update profile: ' + (data.message || 'Unknown error'));
+                btn.innerHTML = originalHtml;
+                btn.disabled = false;
+            }
+        } catch (err) {
+            alert('Network error updating candidate profile.');
+            btn.innerHTML = originalHtml;
+            btn.disabled = false;
+        }
+    });
+});
+</script>
+{% endblock %}

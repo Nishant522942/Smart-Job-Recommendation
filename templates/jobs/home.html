@@ -1,0 +1,183 @@
+{% extends 'base.html' %}
+
+{% block title %}Smart Job Recommendation AI - Modern Career Matching{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    
+    <!-- Bento Hero Section -->
+    <div class="row g-4 align-items-stretch py-4">
+        <!-- Main Pitch Bento (Col 8) -->
+        <div class="col-lg-8">
+            <div class="spatial-card p-4 p-md-5 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <span class="skill-tag-pill fw-semibold mb-3 d-inline-block">
+                        <i class="bi bi-stars text-primary me-1"></i> Career Intelligence AI Platform
+                    </span>
+                    <h1 class="display-5 fw-bold lh-sm mb-3 text-heading">
+                        Precision Job Discovery via <span class="text-primary">Multi-Criteria AI</span>
+                    </h1>
+                    <p class="lead text-body-clean mb-4" style="font-size: 1.05rem; line-height: 1.7;">
+                        Moving beyond rigid keyword search. We combine deterministic <strong>skill overlap recall</strong>, 
+                        <strong>TF-IDF vector cosine similarity</strong>, and <strong>metropolitan clustering</strong> to deliver 
+                        transparent, mathematical job recommendations for technical engineering talent.
+                    </p>
+                </div>
+
+                <div class="d-flex flex-wrap gap-3 pt-3">
+                    {% if user.is_authenticated %}
+                        {% if is_candidate %}
+                        <a href="{% url 'candidate_recommendations' %}" class="btn btn-spatial-primary btn-lg">
+                            <i class="bi bi-stars me-2"></i> View Recommendations
+                        </a>
+                        <a href="{% url 'candidate_profile' %}" class="btn btn-spatial-outline btn-lg">
+                            <i class="bi bi-person-gear me-2"></i> Update Profile
+                        </a>
+                        {% else %}
+                        <a href="{% url 'recruiter_dashboard' %}" class="btn btn-spatial-primary btn-lg">
+                            <i class="bi bi-bar-chart me-2"></i> Recruiter Portal
+                        </a>
+                        <a href="{% url 'recruiter_job_create' %}" class="btn btn-spatial-outline btn-lg">
+                            <i class="bi bi-plus-circle me-2"></i> Post New Job
+                        </a>
+                        {% endif %}
+                    {% else %}
+                    <a href="{% url 'candidate_register' %}" class="btn btn-spatial-primary btn-lg">
+                        <i class="bi bi-mortarboard me-2"></i> Join as Candidate
+                    </a>
+                    <a href="{% url 'recruiter_register' %}" class="btn btn-spatial-outline btn-lg">
+                        <i class="bi bi-building me-2"></i> Hire Tech Talent
+                    </a>
+                    <a href="{% url 'job_list' %}" class="btn btn-spatial-outline btn-lg">
+                        <i class="bi bi-search me-2"></i> Browse All Jobs
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Formula Specification Bento (Col 4) -->
+        <div class="col-lg-4">
+            <div class="spatial-card p-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold mb-0 text-heading"><i class="bi bi-calculator text-primary me-2"></i>Matching Model</h5>
+                        <span class="skill-tag-pill fw-semibold">Slide 7 Formulation</span>
+                    </div>
+
+                    <div class="p-3 mb-3 rounded-3 subcard-box font-monospace small" style="line-height: 1.8;">
+                        <span class="text-primary fw-bold">match_score</span> = (<span class="text-success fw-bold">skills</span> &times; 0.50) +<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<span class="text-primary fw-bold">cosine</span> &times; 0.35) +<br>
+                        &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;(<span class="text-warning fw-bold">location</span> &times; 0.15)
+                    </div>
+
+                    <div class="space-y-2">
+                        <div class="d-flex justify-content-between small text-body-clean py-1 border-bottom" style="border-color: var(--card-border) !important;">
+                            <span><i class="bi bi-check-circle text-success me-2"></i>Skill Overlap Recall</span>
+                            <strong class="text-heading">50% Wt</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small text-body-clean py-1 border-bottom" style="border-color: var(--card-border) !important;">
+                            <span><i class="bi bi-vector-pen text-primary me-2"></i>TF-IDF Vector Cosine</span>
+                            <strong class="text-heading">35% Wt</strong>
+                        </div>
+                        <div class="d-flex justify-content-between small text-body-clean py-1" style="border-color: var(--card-border) !important;">
+                            <span><i class="bi bi-geo-alt text-warning me-2"></i>Regional NCR Cluster</span>
+                            <strong class="text-heading">15% Wt</strong>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-4 pt-3 border-top small text-muted-clean" style="border-color: var(--card-border) !important; font-size: 11px;">
+                    <i class="bi bi-speedometer2 text-primary me-1"></i> Sub-35ms ranking latency &bull; Zero external GPU reliance
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Bento Row -->
+    <div class="row g-3 my-2">
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 text-center">
+                <i class="bi bi-briefcase text-primary fs-3"></i>
+                <h3 class="fw-bold mt-2 mb-0 text-heading">{{ total_jobs }}+</h3>
+                <span class="text-muted-clean small">Active Technical Postings</span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 text-center">
+                <i class="bi bi-people text-info fs-3"></i>
+                <h3 class="fw-bold mt-2 mb-0 text-heading">{{ total_candidates }}+</h3>
+                <span class="text-muted-clean small">Registered Students</span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 text-center">
+                <i class="bi bi-lightning-charge text-warning fs-3"></i>
+                <h3 class="fw-bold mt-2 mb-0 text-heading">&lt; 35ms</h3>
+                <span class="text-muted-clean small">Vector Scoring Speed</span>
+            </div>
+        </div>
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 text-center">
+                <i class="bi bi-check2-circle text-success fs-3"></i>
+                <h3 class="fw-bold mt-2 mb-0 text-heading">100%</h3>
+                <span class="text-muted-clean small">Algorithmic Explainability</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Featured Postings Section -->
+    <div class="my-5">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <h3 class="fw-bold mb-1 text-heading">Featured Tech Requisitions</h3>
+                <p class="text-muted-clean small mb-0">Curated opportunities spanning Software Engineering, AI/ML, and Data Analytics</p>
+            </div>
+            <a href="{% url 'job_list' %}" class="btn btn-spatial-outline btn-sm">
+                View All Opportunities <i class="bi bi-arrow-right ms-1"></i>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for job in featured_jobs %}
+            <div class="col-md-6 col-lg-4">
+                <div class="spatial-card spatial-card-interactive p-4 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex justify-content-between align-items-start mb-2">
+                            <span class="skill-tag-pill fw-semibold" style="font-size: 11px;">
+                                {{ job.category }}
+                            </span>
+                            <span class="text-muted-clean small"><i class="bi bi-geo-alt me-1"></i>{{ job.location }}</span>
+                        </div>
+
+                        <h5 class="fw-bold mb-1">
+                            <a href="{% url 'job_detail' job.id %}" class="text-decoration-none text-heading">{{ job.title }}</a>
+                        </h5>
+                        <div class="small fw-semibold mb-3" style="color: var(--primary-accent);">{{ job.company }} &bull; {{ job.salary_range }}</div>
+
+                        <p class="text-body-clean small mb-3" style="display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.6;">
+                            {{ job.description }}
+                        </p>
+
+                        <!-- Required skills list -->
+                        <div class="mb-3">
+                            <span class="text-muted-clean small d-block mb-1 font-semibold" style="font-size: 11px;">Required Skills:</span>
+                            {% for skill in job.required_skills.split|slice:":4" %}
+                            <span class="skill-tag-pill">{{ skill|cut:"," }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-top d-flex justify-content-between align-items-center" style="border-color: var(--card-border) !important;">
+                        <a href="{% url 'job_detail' job.id %}" class="btn btn-spatial-primary btn-sm">
+                            View & Apply
+                        </a>
+                        <span class="text-muted-clean small"><i class="bi bi-calendar3 me-1"></i>{{ job.created_at|date:"M d" }}</span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

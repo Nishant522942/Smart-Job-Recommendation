@@ -1,0 +1,175 @@
+{% extends 'base.html' %}
+
+{% block title %}Recruiter Portal - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-lg-5">
+    <!-- Header -->
+    <div class="spatial-card p-4 mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <div>
+                <span class="skill-tag-pill fw-semibold mb-2">Recruiter & Employer Portal</span>
+                <h3 class="fw-bold mb-1 text-heading">{{ profile.company_name|default:"Tech Requisitions" }}</h3>
+                <p class="text-muted-clean small mb-0">{{ profile.designation }} &bull; {{ user.get_full_name|default:user.username }}</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{% url 'recruiter_job_create' %}" class="btn btn-spatial-primary">
+                    <i class="bi bi-plus-circle me-1"></i> Post New Job Requisition
+                </a>
+                <a href="{% url 'recruiter_applicants' %}" class="btn btn-spatial-outline">
+                    <i class="bi bi-people me-1"></i> Evaluate Candidates
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Analytics KPIs Bento Grid -->
+    <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 subcard-box text-primary fs-3">
+                    <i class="bi bi-briefcase-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-heading">{{ total_jobs }}</h3>
+                    <span class="text-muted-clean small">Total Postings</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 subcard-box text-success fs-3">
+                    <i class="bi bi-broadcast"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-heading">{{ active_jobs }}</h3>
+                    <span class="text-muted-clean small">Published & Active</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 subcard-box text-info fs-3">
+                    <i class="bi bi-people-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-heading">{{ total_applications }}</h3>
+                    <span class="text-muted-clean small">Applicants Received</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-md-3">
+            <div class="spatial-card p-3 d-flex align-items-center gap-3">
+                <div class="rounded-3 p-3 subcard-box text-warning fs-3">
+                    <i class="bi bi-award-fill"></i>
+                </div>
+                <div>
+                    <h3 class="fw-bold mb-0 text-heading">{{ shortlisted_count }}</h3>
+                    <span class="text-muted-clean small">Shortlisted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <!-- Recent Applicants Table (Col 8) -->
+        <div class="col-lg-8">
+            <div class="spatial-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-heading"><i class="bi bi-person-lines-fill text-primary me-2"></i>Recent Candidate Submissions</h5>
+                    <a href="{% url 'recruiter_applicants' %}" class="small text-decoration-none fw-semibold">View All &raquo;</a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-spatial align-middle mb-0">
+                        <thead>
+                            <tr>
+                                <th>Candidate</th>
+                                <th>Applied Job</th>
+                                <th>Score Snapshot</th>
+                                <th>Status</th>
+                                <th class="text-end">Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applicants %}
+                            <tr>
+                                <td>
+                                    <strong class="d-block text-heading">{{ app.candidate.get_full_name|default:app.candidate.username }}</strong>
+                                    <span class="text-muted-clean small">{{ app.candidate.email }}</span>
+                                </td>
+                                <td>
+                                    <span class="small fw-semibold text-heading">{{ app.job.title }}</span>
+                                    <div class="text-muted-clean small" style="font-size: 11px;">{{ app.applied_at|date:"M d, Y" }}</div>
+                                </td>
+                                <td>
+                                    <span class="skill-tag-pill fw-bold text-primary">
+                                        {{ app.match_score_snapshot }}%
+                                    </span>
+                                </td>
+                                <td>
+                                    {% if app.status == 'shortlisted' %}
+                                    <span class="match-badge badge-high">{{ app.get_status_display }}</span>
+                                    {% elif app.status == 'rejected' %}
+                                    <span class="match-badge badge-low text-danger">{{ app.get_status_display }}</span>
+                                    {% else %}
+                                    <span class="match-badge badge-moderate">{{ app.get_status_display }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{% url 'recruiter_applicants' %}?job_id={{ app.job.id }}" class="btn btn-sm btn-spatial-outline">
+                                        Evaluate
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center py-4 text-muted-clean">No candidate applications received yet.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- My Active Job Requisitions Column (Col 4) -->
+        <div class="col-lg-4">
+            <div class="spatial-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0 text-heading"><i class="bi bi-briefcase text-primary me-2"></i>My Job Requisitions</h6>
+                    <a href="{% url 'recruiter_jobs' %}" class="small text-decoration-none fw-semibold">Manage</a>
+                </div>
+
+                <div class="list-group list-group-flush bg-transparent">
+                    {% for j in jobs %}
+                    <div class="list-group-item bg-transparent px-0 py-2.5 border-bottom" style="border-color: var(--card-border) !important;">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <strong class="small text-truncate text-heading" style="max-width: 180px;">{{ j.title }}</strong>
+                            <span class="skill-tag-pill {% if j.is_active %}text-success{% else %}text-muted-clean{% endif %}" style="font-size: 10px;">
+                                {% if j.is_active %}Active{% else %}Closed{% endif %}
+                            </span>
+                        </div>
+                        <div class="d-flex justify-content-between small text-muted-clean mt-1" style="font-size: 11px;">
+                            <span>{{ j.location }}</span>
+                            <span>{{ j.applications.count }} applicants</span>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <div class="text-muted-clean small py-2">No jobs posted yet. Click 'Post New Job' to begin.</div>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-3 pt-3 border-top text-center" style="border-color: var(--card-border) !important;">
+                    <a href="{% url 'recruiter_job_create' %}" class="btn btn-spatial-primary btn-sm w-100">
+                        <i class="bi bi-plus-lg me-1"></i> Post New Job
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

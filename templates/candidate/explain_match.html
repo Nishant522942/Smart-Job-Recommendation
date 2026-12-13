@@ -1,0 +1,144 @@
+{% extends 'base.html' %}
+
+{% block title %}Explain Match: {{ job.title }} - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Header Card -->
+            <div class="spatial-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <span class="skill-tag-pill fw-semibold mb-2" style="font-size: 11px;">
+                            Explainable AI (XAI) Assessment
+                        </span>
+                        <h3 class="fw-bold mb-1 text-heading">{{ job.title }}</h3>
+                        <div class="small fw-semibold" style="color: var(--primary-accent);">{{ job.company }} &bull; {{ job.location }}</div>
+                    </div>
+                    <div class="text-md-end">
+                        <span class="match-badge {% if score_data.match_score >= 70 %}badge-high{% elif score_data.match_score >= 50 %}badge-moderate{% elif score_data.match_score >= 30 %}badge-partial{% else %}badge-low{% endif %} fs-5">
+                            {{ score_data.match_score }}% Match Score
+                        </span>
+                        <div class="text-muted-clean small mt-1" style="font-size: 11px;">
+                            Verdict: <strong class="text-heading">{{ explanation.verdict|default:"Calculated" }}</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Algorithmic Score Integrity Guarantee -->
+            <div class="spatial-card p-3 mb-4 d-flex align-items-center gap-3">
+                <i class="bi bi-shield-check text-success fs-3"></i>
+                <div class="small text-body-clean">
+                    <strong class="text-heading">Deterministic Algorithm Integrity:</strong>
+                    The numerical compatibility score is calculated strictly by the Scikit-Learn TF-IDF and skill overlap mathematical model.
+                    The Gemini AI explanation synthesizes verified attributes without altering the underlying score.
+                </div>
+            </div>
+
+            <!-- Mathematical Decomposition Card -->
+            <div class="spatial-card p-4 mb-4">
+                <h5 class="fw-bold mb-3 text-heading"><i class="bi bi-calculator text-primary me-2"></i>Mathematical Score Decomposition</h5>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3 subcard-box">
+                            <span class="text-muted-clean small d-block mb-1">Skill Overlap (50% wt)</span>
+                            <h4 class="fw-bold text-success mb-1">{{ score_data.skill_overlap_pct }}%</h4>
+                            <span class="text-muted-clean small" style="font-size: 11px;">
+                                Matched {{ score_data.matched_skills|length }} / {{ score_data.matched_skills|length|add:score_data.missing_skills|length }} required skills
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3 subcard-box">
+                            <span class="text-muted-clean small d-block mb-1">TF-IDF Cosine Sim (35% wt)</span>
+                            <h4 class="fw-bold text-primary mb-1">{{ score_data.cosine_similarity_pct }}%</h4>
+                            <span class="text-muted-clean small" style="font-size: 11px;">
+                                Semantic vector dot product on profile & JD
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 rounded-3 subcard-box">
+                            <span class="text-muted-clean small d-block mb-1">Location Affinity (15% wt)</span>
+                            <h4 class="fw-bold text-warning mb-1">{{ score_data.location_match_pct }}%</h4>
+                            <span class="text-muted-clean small" style="font-size: 11px;">
+                                Regional cluster & remote-work compatibility
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Synthesized Explanation -->
+            <div class="spatial-card p-4 p-md-5 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0 text-heading"><i class="bi bi-magic text-primary me-2"></i>Personalized AI Assessment</h5>
+                    <span class="skill-tag-pill fw-semibold" style="font-size: 11px;">
+                        Model: {{ explanation.model_used|default:"Gemini AI" }}
+                    </span>
+                </div>
+
+                <!-- 1. Relevance Summary -->
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2 text-heading"><i class="bi bi-info-circle text-primary me-2"></i>1. Why This Role is Relevant</h6>
+                    <p class="text-body-clean leading-relaxed mb-0">
+                        {{ explanation.relevance_summary }}
+                    </p>
+                </div>
+
+                <!-- 2. Strengths Alignment -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-success mb-2"><i class="bi bi-check-circle-fill me-2"></i>2. Your Aligned Skills & Profile Strengths</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for s in explanation.strengths_alignment %}
+                        <li class="py-1 text-body-clean"><i class="bi bi-check2 text-success me-2"></i>{{ s }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- 3. Missing Requirements -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-danger mb-2"><i class="bi bi-exclamation-triangle-fill me-2"></i>3. Missing Requirements & Skill Gaps</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for m in explanation.missing_requirements %}
+                        <li class="py-1 text-body-clean"><i class="bi bi-x-circle text-danger me-2"></i>{{ m }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- 4. Actionable Improvements -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-warning mb-2"><i class="bi bi-lightbulb-fill me-2"></i>4. Actionable Steps to Improve Your Candidacy</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for act in explanation.actionable_improvements %}
+                        <li class="py-1 text-body-clean"><i class="bi bi-arrow-right-circle text-warning me-2"></i>{{ act }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <!-- Action Links -->
+                <div class="pt-4 border-top d-flex flex-wrap gap-2 justify-content-between align-items-center" style="border-color: var(--card-border) !important;">
+                    <a href="{% url 'job_detail' job.id %}" class="btn btn-spatial-outline">
+                        <i class="bi bi-arrow-left me-1"></i> Job Details
+                    </a>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'candidate_interview_prep' %}?job_id={{ job.id }}" class="btn btn-spatial-outline">
+                            <i class="bi bi-question-diamond text-info me-1"></i> Interview Prep
+                        </a>
+                        <a href="{% url 'candidate_learning_path' %}?job_id={{ job.id }}" class="btn btn-spatial-outline">
+                            <i class="bi bi-signpost-split text-warning me-1"></i> Learning Roadmap
+                        </a>
+                        <a href="{% url 'job_detail' job.id %}" class="btn btn-spatial-primary">
+                            <i class="bi bi-send me-1"></i> Proceed to Apply
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

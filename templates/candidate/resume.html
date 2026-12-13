@@ -1,0 +1,160 @@
+{% extends 'base.html' %}
+
+{% block title %}Resume Parser & AI Summarization - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Card -->
+            <div class="spatial-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h3 class="fw-bold mb-1 text-heading"><i class="bi bi-file-earmark-pdf text-danger me-2"></i>Resume Processing & AI Summarization</h3>
+                        <p class="text-muted-clean small mb-0">Upload a PDF resume to extract structured technical competencies using PyMuPDF and Google Gemini</p>
+                    </div>
+                    {% if profile.resume_file or extracted_text %}
+                    <form method="post" onsubmit="return confirm('Are you sure you want to delete your stored resume and extracted text?');">
+                        {% csrf_token %}
+                        <input type="hidden" name="action_delete_resume" value="1">
+                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                            <i class="bi bi-trash3 me-1"></i> Delete Stored Resume
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Upload Section -->
+            <div class="spatial-card p-4 p-md-5 mb-4">
+                <h5 class="fw-bold mb-3 text-heading"><i class="bi bi-cloud-arrow-up text-primary me-2"></i>Upload PDF Resume</h5>
+                
+                <form method="post" enctype="multipart/form-data" class="mb-3">
+                    {% csrf_token %}
+                    <div class="row g-3 align-items-center">
+                        <div class="col-md-8">
+                            {{ form.resume_file }}
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-spatial-primary w-100">
+                                <i class="bi bi-upload me-1"></i> Extract with PyMuPDF
+                            </button>
+                        </div>
+                    </div>
+                    <div class="form-text text-muted-clean small mt-2">
+                        <i class="bi bi-info-circle me-1"></i> PDF format only, max 5MB. Scanned or image-only documents without selectable text will be flagged.
+                    </div>
+                </form>
+
+                <!-- Privacy & Consent Notice -->
+                <div class="p-3 rounded-3 small subcard-box text-muted-clean">
+                    <i class="bi bi-shield-lock text-primary me-1"></i> <strong class="text-heading">Privacy Notice:</strong>
+                    Uploaded resumes are stored in private media storage and parsed locally with PyMuPDF. Sending extracted text to Google Gemini for AI summarization is optional and only occurs upon your explicit request.
+                </div>
+            </div>
+
+            {% if extracted_text %}
+            <!-- Extracted Text Display & Trigger AI Summary -->
+            <div class="spatial-card p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="fw-bold mb-0 text-heading"><i class="bi bi-file-text text-success me-2"></i>Extracted Resume Text (PyMuPDF)</h5>
+                    <div class="d-flex gap-2">
+                        <a href="{% url 'candidate_copilot' %}#resume-pane" class="btn btn-spatial-outline btn-sm">
+                            <i class="bi bi-file-earmark-diff text-info me-1"></i> Edit & Optimize in STAR Rewriter &raquo;
+                        </a>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action_summarize" value="1">
+                            <button type="submit" class="btn btn-spatial-primary btn-sm">
+                                <i class="bi bi-stars me-1"></i> Generate AI Summary
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="p-3 rounded-3 mb-3 text-body-clean subcard-box" style="max-height: 250px; overflow-y: auto; font-size: 13px; font-family: monospace; white-space: pre-wrap;">
+{{ extracted_text }}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if summary_data %}
+            <!-- AI Summary Card -->
+            <div class="spatial-card p-4 p-md-5 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-4">
+                    <h5 class="fw-bold mb-0 text-heading"><i class="bi bi-magic text-primary me-2"></i>Structured Resume Summary</h5>
+                    <span class="skill-tag-pill fw-semibold" style="font-size: 11px;">
+                        Model: {{ summary_data.model_used|default:"Gemini AI" }}
+                    </span>
+                </div>
+
+                <!-- Executive Summary -->
+                <div class="mb-4">
+                    <h6 class="fw-bold text-heading mb-2">Executive Summary</h6>
+                    <p class="text-body-clean">{{ summary_data.professional_summary }}</p>
+                </div>
+
+                <!-- Extracted Technical Skills & One-Click Sync Button (High Contrast) -->
+                <div class="mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h6 class="fw-bold text-success mb-0">Identified Technical Competencies</h6>
+                        {% if summary_data.extracted_technical_skills %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="action_sync_skills" value="1">
+                            <input type="hidden" name="skills_to_add" value="{{ summary_data.extracted_technical_skills|join:',' }}">
+                            <button type="submit" class="btn btn-sm btn-spatial-outline text-success">
+                                <i class="bi bi-arrow-repeat me-1"></i> Sync Skills to Profile
+                            </button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <div class="flex flex-wrap gap-1">
+                        {% for s in summary_data.extracted_technical_skills %}
+                        <span class="skill-tag-pill skill-tag-matched me-1 mb-2">{{ s }}</span>
+                        {% empty %}
+                        <span class="text-muted-clean small">No distinct technical skills isolated.</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Education & Projects -->
+                <div class="row g-4 mb-4">
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-heading mb-2">Education & Academics</h6>
+                        <ul class="list-unstyled mb-0">
+                            {% for e in summary_data.education_history %}
+                            <li class="small text-body-clean py-1"><i class="bi bi-mortarboard me-2 text-primary"></i>{{ e }}</li>
+                            {% empty %}
+                            <li class="small text-muted-clean">No explicit education records detected</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h6 class="fw-bold text-heading mb-2">Notable Projects Mentioned</h6>
+                        <ul class="list-unstyled mb-0">
+                            {% for p in summary_data.key_projects %}
+                            <li class="small text-body-clean py-1"><i class="bi bi-folder-check me-2 text-primary"></i>{{ p }}</li>
+                            {% empty %}
+                            <li class="small text-muted-clean">No projects listed in document</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Resume Improvement Tips -->
+                <div class="p-3.5 rounded-3 subcard-box">
+                    <h6 class="fw-bold text-warning mb-2"><i class="bi bi-lightbulb me-1"></i>Resume Improvement Recommendations</h6>
+                    <ul class="list-unstyled mb-0">
+                        {% for tip in summary_data.resume_improvement_tips %}
+                        <li class="small text-body-clean py-1"><i class="bi bi-arrow-right-short text-warning me-1"></i>{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

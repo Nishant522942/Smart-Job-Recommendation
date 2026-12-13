@@ -1,0 +1,126 @@
+{% extends 'base.html' %}
+
+{% block title %}Candidate Profile Builder - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header & Presets -->
+            <div class="spatial-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <div>
+                        <h3 class="fw-bold mb-1 text-heading"><i class="bi bi-person-gear text-primary me-2"></i>Candidate Profile Builder</h3>
+                        <p class="text-muted-clean small mb-0">Customize your technical skills and career goals to calibrate the hybrid recommendation engine</p>
+                    </div>
+
+                    <!-- 1-Click Demo Presets -->
+                    <div>
+                        <span class="text-muted-clean small d-block mb-1 text-md-end"><i class="bi bi-magic text-primary"></i> 1-Click Demo Presets:</span>
+                        <div class="btn-group btn-group-sm">
+                            <button type="button" class="btn btn-spatial-outline" onclick="loadCandidatePreset('ai')">AI/ML</button>
+                            <button type="button" class="btn btn-spatial-outline" onclick="loadCandidatePreset('python')">Python Dev</button>
+                            <button type="button" class="btn btn-spatial-outline" onclick="loadCandidatePreset('react')">React Dev</button>
+                            <button type="button" class="btn btn-spatial-outline" onclick="loadCandidatePreset('data')">Data Analyst</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Form Card -->
+            <div class="spatial-card p-4 p-md-5">
+                <form method="post">
+                    {% csrf_token %}
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-heading">First Name</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-heading">Last Name</label>
+                            {{ form.last_name }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-heading">Email Address</label>
+                            {{ form.email }}
+                        </div>
+                    </div>
+
+                    <!-- Technical Skills & Quick-Add Pills -->
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold d-flex justify-content-between text-heading">
+                            <span>Technical Competencies & Skills *</span>
+                            <span class="text-muted-clean small">Comma-separated</span>
+                        </label>
+                        {{ form.skills }}
+                        
+                        <!-- Quick Add Skill Pills (High Contrast, Legible) -->
+                        <div class="mt-2.5">
+                            <span class="text-muted-clean small me-2" style="font-size: 11px;"><i class="bi bi-plus-circle me-1"></i>Quick-Add Pills:</span>
+                            <span class="skill-pill-interactive" data-skill="Python">+ Python</span>
+                            <span class="skill-pill-interactive" data-skill="Django">+ Django</span>
+                            <span class="skill-pill-interactive" data-skill="React.js">+ React.js</span>
+                            <span class="skill-pill-interactive" data-skill="SQL">+ SQL</span>
+                            <span class="skill-pill-interactive" data-skill="PostgreSQL">+ PostgreSQL</span>
+                            <span class="skill-pill-interactive" data-skill="Docker">+ Docker</span>
+                            <span class="skill-pill-interactive" data-skill="AWS">+ AWS</span>
+                            <span class="skill-pill-interactive" data-skill="Machine Learning">+ Machine Learning</span>
+                            <span class="skill-pill-interactive" data-skill="Scikit-Learn">+ Scikit-Learn</span>
+                            <span class="skill-pill-interactive" data-skill="PyTorch">+ PyTorch</span>
+                            <span class="skill-pill-interactive" data-skill="Pandas">+ Pandas</span>
+                            <span class="skill-pill-interactive" data-skill="Git">+ Git</span>
+                            <span class="skill-pill-interactive" data-skill="TypeScript">+ TypeScript</span>
+                            <span class="skill-pill-interactive" data-skill="PowerBI">+ PowerBI</span>
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-heading">Education & Degree</label>
+                            {{ form.education }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-heading">Years of Experience</label>
+                            {{ form.experience_years }}
+                        </div>
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-heading">Target / Preferred Role</label>
+                            {{ form.preferred_role }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-heading">Preferred Location</label>
+                            {{ form.preferred_location }}
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label small fw-semibold text-heading">Expected Salary Bracket</label>
+                            {{ form.expected_salary }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-heading">Career Bio / Summary</label>
+                        {{ form.bio }}
+                        <div class="form-text text-muted-clean small">This text is converted into high-dimensional TF-IDF vectors for semantic cosine similarity matching.</div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-heading">Notable Projects & Achievements</label>
+                        {{ form.projects }}
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center pt-3 border-top" style="border-color: var(--card-border) !important;">
+                        <a href="{% url 'candidate_dashboard' %}" class="btn btn-spatial-outline">Cancel</a>
+                        <button type="submit" class="btn btn-spatial-primary px-4 py-2">
+                            <i class="bi bi-check2-circle me-1"></i> Save Profile & Re-Calculate Matches
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

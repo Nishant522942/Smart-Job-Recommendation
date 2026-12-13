@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+
+{% block title %}Recruiter Registration - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-md-7 col-lg-6">
+            <div class="spatial-card p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="d-inline-flex align-items-center justify-content-center bg-primary text-white rounded-3 p-3 mb-2 shadow-sm">
+                        <i class="bi bi-building-fill-add fs-3"></i>
+                    </span>
+                    <h3 class="fw-bold mt-2 text-heading">Recruiter Registration</h3>
+                    <p class="text-muted-clean small">Post technical opportunities and evaluate candidates with compatibility ranking</p>
+                </div>
+
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label small fw-semibold text-heading">First Name *</label>
+                            {{ form.first_name }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-heading">Last Name *</label>
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-heading">Username *</label>
+                        {{ form.username }}
+                        {% if form.username.errors %}<div class="text-danger small mt-1">{{ form.username.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-heading">Company / Work Email *</label>
+                        {{ form.email }}
+                        {% if form.email.errors %}<div class="text-danger small mt-1">{{ form.email.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-heading">Organization / Company Name *</label>
+                        {{ form.company_name }}
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label class="form-label small fw-semibold text-heading">Designation / Role</label>
+                            {{ form.designation }}
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold text-heading">Company Website</label>
+                            {{ form.company_website }}
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold text-heading">Password *</label>
+                        {{ form.password1 }}
+                        {% if form.password1.errors %}<div class="text-danger small mt-1">{{ form.password1.errors }}</div>{% endif %}
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label small fw-semibold text-heading">Confirm Password *</label>
+                        {{ form.password2 }}
+                        {% if form.password2.errors %}<div class="text-danger small mt-1">{{ form.password2.errors }}</div>{% endif %}
+                    </div>
+
+                    <button type="submit" class="btn btn-spatial-primary w-100 py-2">
+                        <i class="bi bi-building-check me-1"></i> Register as Recruiter
+                    </button>
+                </form>
+
+                <div class="text-center mt-4 pt-2 border-top" style="border-color: var(--card-border) !important;">
+                    <span class="small text-muted-clean">Already registered? <a href="{% url 'login' %}" class="text-decoration-none fw-semibold">Sign In</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

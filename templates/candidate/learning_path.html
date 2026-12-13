@@ -1,0 +1,152 @@
+{% extends 'base.html' %}
+
+{% block title %}Skill Gap & Learning Roadmap - Smart Job Recommendation AI{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <!-- Header Card -->
+            <div class="spatial-card p-4 mb-4">
+                <h3 class="fw-bold mb-1 text-heading"><i class="bi bi-signpost-split text-warning me-2"></i>Personalized Skill Gap & Learning Roadmap</h3>
+                <p class="text-muted-clean small mb-0">Analyzes missing competencies between your profile and target job to build an actionable project-based roadmap</p>
+            </div>
+
+            <!-- Job Selector Form -->
+            <div class="spatial-card p-4 mb-4">
+                <form method="get" action="{% url 'candidate_learning_path' %}" class="row g-3 align-items-center">
+                    <div class="col-md-9">
+                        <label class="form-label small fw-semibold text-heading">Select Target Job Requisition:</label>
+                        <select name="job_id" class="form-select" required>
+                            <option value="">-- Choose a target technical role to bridge gaps --</option>
+                            {% for j in available_jobs %}
+                            <option value="{{ j.id }}" {% if selected_job and selected_job.id == j.id %}selected{% endif %}>
+                                {{ j.title }} &bull; {{ j.company }} ({{ j.location }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-3 pt-md-4">
+                        <button type="submit" class="btn btn-spatial-primary w-100">
+                            <i class="bi bi-compass me-1"></i> Generate Roadmap
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            {% if roadmap_data %}
+            <!-- Summary Header -->
+            <div class="spatial-card p-4 mb-4">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                    <div>
+                        <span class="skill-tag-pill fw-semibold mb-1">
+                            Learning Pathway
+                        </span>
+                        <h4 class="fw-bold mb-0 text-heading">Target: {{ selected_job.title }} at {{ selected_job.company }}</h4>
+                    </div>
+                    <div class="text-md-end">
+                        <span class="match-badge badge-partial fs-6">
+                            Estimated Duration: {{ roadmap_data.estimated_total_duration }}
+                        </span>
+                        <div class="text-muted-clean small mt-1" style="font-size: 11px;">
+                            Model: {{ roadmap_data.model_used|default:"Gemini AI" }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Missing Skills Identified -->
+                <div class="p-3 rounded-3 subcard-box">
+                    <span class="small fw-bold text-danger d-block mb-1">
+                        <i class="bi bi-exclamation-circle me-1"></i> Targeted Skill Gaps to Bridge:
+                    </span>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for s in missing_skills %}
+                        <span class="skill-tag-pill skill-tag-missing">{{ s }}</span>
+                        {% empty %}
+                        <span class="text-success small">You currently meet all core requirements for this position!</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Learning Phases Timeline Cards -->
+            <div class="timeline-container">
+                {% for phase in roadmap_data.learning_phases %}
+                <div class="spatial-card p-4 mb-3" style="border-left: 4px solid var(--primary-accent) !important;">
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-primary rounded-circle p-2" style="width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;">
+                                {{ phase.phase_number }}
+                            </span>
+                            <h5 class="fw-bold text-heading mb-0">Phase {{ phase.phase_number }}: {{ phase.skill_focus }}</h5>
+                        </div>
+                        <div>
+                            <span class="skill-tag-pill text-primary me-1">
+                                Priority: {{ phase.priority }}
+                            </span>
+                            <span class="skill-tag-pill">
+                                {{ phase.estimated_effort }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Objectives -->
+                    <div class="my-3">
+                        <span class="small fw-bold text-muted-clean d-block mb-1">Learning Objectives:</span>
+                        <ul class="list-unstyled mb-0">
+                            {% for obj in phase.learning_objectives %}
+                            <li class="small text-body-clean py-1"><i class="bi bi-arrow-right-short text-primary me-1"></i>{{ obj }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Practical Exercises -->
+                    <div class="p-3 rounded-3 mb-3 subcard-box">
+                        <span class="small fw-bold text-success d-block mb-1">
+                            <i class="bi bi-code-slash text-success me-1"></i> Hands-On Practice Exercise:
+                        </span>
+                        {% for ex in phase.practical_exercises %}
+                        <div class="small text-body-clean">{{ ex }}</div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Portfolio Project Idea -->
+                    <div class="p-3 rounded-3 subcard-box border border-dashed">
+                        <span class="small fw-bold text-warning d-block mb-1">
+                            <i class="bi bi-folder-plus text-warning me-1"></i> Portfolio Showcase Project:
+                        </span>
+                        <div class="small text-body-clean">{{ phase.portfolio_project_idea }}</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Concluding Career Advice -->
+            {% if roadmap_data.career_advice %}
+            <div class="spatial-card p-4 text-center mt-4">
+                <i class="bi bi-quote text-primary fs-3"></i>
+                <p class="text-body-clean mb-0 fst-italic">{{ roadmap_data.career_advice }}</p>
+            </div>
+            {% endif %}
+
+            <div class="text-center mt-4">
+                <a href="{% url 'job_detail' selected_job.id %}" class="btn btn-spatial-primary">
+                    <i class="bi bi-check2-circle me-1"></i> View Requisition & Apply
+                </a>
+            </div>
+            {% elif selected_job %}
+            <div class="spatial-card p-5 text-center">
+                <div class="spinner-border text-primary mb-3" role="status"></div>
+                <p class="text-muted-clean">Generating personalized learning path for {{ selected_job.title }}...</p>
+            </div>
+            {% else %}
+            <div class="spatial-card p-5 text-center">
+                <i class="bi bi-signpost text-muted-clean display-4"></i>
+                <h5 class="fw-bold mt-3 text-heading">Select a target job opening above</h5>
+                <p class="text-muted-clean small">We will evaluate your missing skills and create an actionable project roadmap.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
